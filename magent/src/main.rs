@@ -102,9 +102,7 @@ fn run_init() -> Result<()> {
 /// Quick doctor check for init — returns OS version string
 fn run_doctor_quick() -> String {
     use std::process::Command;
-    let output = Command::new("sw_vers")
-        .arg("-productVersion")
-        .output();
+    let output = Command::new("sw_vers").arg("-productVersion").output();
     match output {
         Ok(o) => {
             let ver = String::from_utf8_lossy(&o.stdout).trim().to_string();
@@ -114,7 +112,11 @@ fn run_doctor_quick() -> String {
                 .ok()
                 .map(|a| String::from_utf8_lossy(&a.stdout).trim().to_string())
                 .unwrap_or_else(|| "unknown".to_string());
-            let arch_label = if arch == "arm64" { "Apple Silicon" } else { "Intel" };
+            let arch_label = if arch == "arm64" {
+                "Apple Silicon"
+            } else {
+                "Intel"
+            };
             format!("macOS {} ({})", ver, arch_label)
         }
         Err(_) => "Unknown macOS".to_string(),
@@ -199,7 +201,10 @@ async fn run_agent_query(query: String, cli: &Cli) -> Result<()> {
         }
         Err(e) => {
             let msg = e.to_string();
-            if msg.contains("401") || msg.contains("invalid_api_key") || msg.contains("Incorrect API key") {
+            if msg.contains("401")
+                || msg.contains("invalid_api_key")
+                || msg.contains("Incorrect API key")
+            {
                 eprintln!("\n❌ API Key 无效或已过期。\n请运行 `magent init` 重新配置 API Key。");
             } else if msg.contains("403") {
                 eprintln!("\n❌ API Key 权限不足。请检查 API Key 是否有对应模型的访问权限。");

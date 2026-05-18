@@ -31,7 +31,10 @@ pub fn run_doctor() -> Result<()> {
         Ok(o) if o.success() => {
             let ver = o.stdout.trim();
             let parts: Vec<&str> = ver.split('.').collect();
-            let major = parts.first().and_then(|s| s.parse::<u32>().ok()).unwrap_or(0);
+            let major = parts
+                .first()
+                .and_then(|s| s.parse::<u32>().ok())
+                .unwrap_or(0);
             if major >= 13 {
                 println!("✅ macOS {}", ver);
             } else {

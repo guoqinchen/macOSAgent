@@ -56,9 +56,13 @@ fn test_config_save_and_load() {
     std::fs::write(&config_path, &toml_str).unwrap();
 
     // Load it back
-    let loaded: AppConfig = toml::from_str(&std::fs::read_to_string(&config_path).unwrap()).unwrap();
+    let loaded: AppConfig =
+        toml::from_str(&std::fs::read_to_string(&config_path).unwrap()).unwrap();
     assert_eq!(loaded.llm_provider, LlmProvider::Claude);
-    assert_eq!(loaded.openai_api_key, Some("sk-test-key-12345678".to_string()));
+    assert_eq!(
+        loaded.openai_api_key,
+        Some("sk-test-key-12345678".to_string())
+    );
     assert_eq!(loaded.openai_model, "gpt-4o");
     assert_eq!(loaded.anthropic_model, "claude-sonnet-4-20250514");
 }
@@ -87,7 +91,10 @@ fn test_effective_anthropic_key_with_config() {
 
     // If ANTHROPIC_API_KEY env is not set, should fall back to config
     if std::env::var("ANTHROPIC_API_KEY").is_err() {
-        assert_eq!(config.effective_anthropic_key(), Some("sk-ant-config".to_string()));
+        assert_eq!(
+            config.effective_anthropic_key(),
+            Some("sk-ant-config".to_string())
+        );
     }
 }
 

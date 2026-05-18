@@ -126,7 +126,11 @@ fn test_tool_result_serde() {
 
 #[test]
 fn test_finish_reason_serde() {
-    let reasons = vec![FinishReason::Stop, FinishReason::ToolCall, FinishReason::ContentFilter];
+    let reasons = vec![
+        FinishReason::Stop,
+        FinishReason::ToolCall,
+        FinishReason::ContentFilter,
+    ];
     for reason in reasons {
         let json = serde_json::to_string(&reason).unwrap();
         let decoded: FinishReason = serde_json::from_str(&json).unwrap();

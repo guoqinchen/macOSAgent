@@ -41,11 +41,7 @@ impl LlmClient for ClaudeClient {
         "claude"
     }
 
-    async fn chat(
-        &self,
-        messages: Vec<Message>,
-        tools: Vec<ToolSchema>,
-    ) -> Result<LlmResponse> {
+    async fn chat(&self, messages: Vec<Message>, tools: Vec<ToolSchema>) -> Result<LlmResponse> {
         let request_body = self.build_request_body(messages, tools)?;
 
         let response = self
@@ -62,11 +58,7 @@ impl LlmClient for ClaudeClient {
         let status = response.status();
         if !status.is_success() {
             let error_text = response.text().await.unwrap_or_default();
-            anyhow::bail!(
-                "Claude API error ({}): {}",
-                status,
-                error_text
-            );
+            anyhow::bail!("Claude API error ({}): {}", status, error_text);
         }
 
         let response_body: ClaudeMessagesResponse = response
@@ -131,12 +123,10 @@ impl ClaudeClient {
     /// Convert a Message to Claude Messages API format
     fn convert_message(&self, msg: &Message) -> Result<serde_json::Value> {
         match msg.role {
-            MessageRole::User => {
-                Ok(serde_json::json!({
-                    "role": "user",
-                    "content": msg.content,
-                }))
-            }
+            MessageRole::User => Ok(serde_json::json!({
+                "role": "user",
+                "content": msg.content,
+            })),
             MessageRole::Assistant => {
                 if let Some(tool_calls) = &msg.tool_calls {
                     // Assistant message with tool use blocks
@@ -185,7 +175,9 @@ impl ClaudeClient {
             }
             MessageRole::System => {
                 // System messages are handled separately in build_request_body
-                anyhow::bail!("System messages should be handled at the request body level for Claude")
+                anyhow::bail!(
+                    "System messages should be handled at the request body level for Claude"
+                )
             }
         }
     }

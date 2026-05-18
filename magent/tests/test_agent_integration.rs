@@ -39,7 +39,10 @@ fn test_format_output_friendly_mode() {
 fn test_cli_options_default() {
     let opts = CliOptions::default();
     assert!(!opts.json, "Default should be friendly (not JSON) output");
-    assert!(!opts.yes, "Default should require confirmation for dangerous ops");
+    assert!(
+        !opts.yes,
+        "Default should require confirmation for dangerous ops"
+    );
     assert!(opts.limit.is_none(), "Default limit should be None");
 }
 

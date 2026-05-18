@@ -1,6 +1,7 @@
 //! Tests for src/history.rs — HistoryLog, HistoryEntry
 
 use magent::history::{HistoryEntry, HistoryLog};
+use tempfile::TempDir;
 
 #[test]
 fn test_history_entry_serde() {
@@ -32,26 +33,24 @@ fn test_history_entry_jsonl_format() {
         confirmed: false,
     };
     let line = serde_json::to_string(&entry).unwrap();
-    // Should be valid single-line JSON
     assert!(!line.contains('\n'));
     let parsed: HistoryEntry = serde_json::from_str(&line).unwrap();
     assert_eq!(parsed.query, "list apps");
 }
 
-// Note: HistoryLog tests are limited because the implementation uses
-// a hardcoded path via directories::ProjectDirs. We test what we can.
-
 #[test]
 fn test_history_log_new_creates_directory() {
-    // This test verifies that HistoryLog::new() doesn't panic
-    // and creates the necessary directory structure
-    let result = HistoryLog::new();
+    let tmp_dir = TempDir::new().unwrap();
+    let log_path = tmp_dir.path().join("history.jsonl");
+    let result = HistoryLog::new_with_path(log_path);
     assert!(result.is_ok());
 }
 
 #[test]
 fn test_history_log_append_and_query() {
-    let log = HistoryLog::new().unwrap();
+    let tmp_dir = TempDir::new().unwrap();
+    let log_path = tmp_dir.path().join("history.jsonl");
+    let log = HistoryLog::new_with_path(log_path).unwrap();
 
     let entry = HistoryEntry {
         timestamp: chrono::Utc::now().to_rfc3339(),
@@ -62,11 +61,9 @@ fn test_history_log_append_and_query() {
         confirmed: true,
     };
 
-    // Append should succeed
     let append_result = log.append(entry.clone());
     assert!(append_result.is_ok());
 
-    // Query should find the entry
     let query_result = log.query("unique_abc123");
     assert!(query_result.is_ok());
     let entries = query_result.unwrap();
@@ -76,9 +73,10 @@ fn test_history_log_append_and_query() {
 
 #[test]
 fn test_history_log_recent() {
-    let log = HistoryLog::new().unwrap();
+    let tmp_dir = TempDir::new().unwrap();
+    let log_path = tmp_dir.path().join("history.jsonl");
+    let log = HistoryLog::new_with_path(log_path).unwrap();
 
-    // Append a few entries
     for i in 0..3 {
         let entry = HistoryEntry {
             timestamp: chrono::Utc::now().to_rfc3339(),
@@ -91,9 +89,38 @@ fn test_history_log_recent() {
         log.append(entry).unwrap();
     }
 
-    // Request 2 most recent
     let recent = log.recent(2);
     assert!(recent.is_ok());
     let entries = recent.unwrap();
     assert!(entries.len() <= 2);
+}
+
+#[test]
+fn test_history_log_count_empty() {
+    let tmp_dir = TempDir::new().unwrap();
+    let log_path = tmp_dir.path().join("history.jsonl");
+    let log = HistoryLog::new_with_path(log_path).unwrap();
+    let count = log.count().unwrap();
+    assert_eq!(count, 0);
+}
+
+#[test]
+fn test_history_log_clear() {
+    let tmp_dir = TempDir::new().unwrap();
+    let log_path = tmp_dir.path().join("history.jsonl");
+    let log = HistoryLog::new_with_path(log_path).unwrap();
+
+    let entry = HistoryEntry {
+        timestamp: chrono::Utc::now().to_rfc3339(),
+        query: "test".to_string(),
+        tool_name: "test".to_string(),
+        tool_args: serde_json::json!({}),
+        result: "result".to_string(),
+        confirmed: true,
+    };
+    log.append(entry).unwrap();
+
+    assert_eq!(log.count().unwrap(), 1);
+    log.clear().unwrap();
+    assert_eq!(log.count().unwrap(), 0);
 }

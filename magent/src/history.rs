@@ -32,7 +32,15 @@ impl HistoryLog {
     /// Create a new HistoryLog pointing to ~/.magent/history.jsonl
     pub fn new() -> Result<Self> {
         let path = Self::history_path()?;
-        // Ensure directory exists
+        Self::create_with_path(path)
+    }
+
+    /// Create a new HistoryLog with a custom path (for testing)
+    pub fn new_with_path(path: PathBuf) -> Result<Self> {
+        Self::create_with_path(path)
+    }
+
+    fn create_with_path(path: PathBuf) -> Result<Self> {
         if let Some(parent) = path.parent() {
             if !parent.exists() {
                 fs::create_dir_all(parent)?;
@@ -60,8 +68,8 @@ impl HistoryLog {
             .open(&self.path)
             .with_context(|| format!("Failed to open history file: {}", self.path.display()))?;
 
-        let mut line = serde_json::to_string(&entry)
-            .with_context(|| "Failed to serialize history entry")?;
+        let mut line =
+            serde_json::to_string(&entry).with_context(|| "Failed to serialize history entry")?;
         line.push('\n');
 
         file.write_all(line.as_bytes())
@@ -128,7 +136,7 @@ impl HistoryLog {
         }
         let file = File::open(&self.path)?;
         let reader = BufReader::new(file);
-        Ok(reader.lines().filter_map(|l| l.ok()).count())
+        Ok(reader.lines().map_while(Result::ok).count())
     }
 
     /// Query entries by tool name
@@ -155,8 +163,7 @@ impl HistoryLog {
 
     /// Export history as JSON array
     pub fn export_json(&self, entries: &[HistoryEntry]) -> Result<String> {
-        serde_json::to_string_pretty(entries)
-            .with_context(|| "Failed to serialize history entries")
+        serde_json::to_string_pretty(entries).with_context(|| "Failed to serialize history entries")
     }
 
     /// Clear history (delete file)
@@ -170,11 +177,13 @@ impl HistoryLog {
     /// Get statistics
     pub fn stats(&self) -> Result<HistoryStats> {
         let entries = self.all_entries()?;
-        let tool_counts: std::collections::HashMap<String, usize> = entries.iter()
-            .fold(std::collections::HashMap::new(), |mut acc, e| {
-                *acc.entry(e.tool_name.clone()).or_insert(0) += 1;
-                acc
-            });
+        let tool_counts: std::collections::HashMap<String, usize> =
+            entries
+                .iter()
+                .fold(std::collections::HashMap::new(), |mut acc, e| {
+                    *acc.entry(e.tool_name.clone()).or_insert(0) += 1;
+                    acc
+                });
 
         Ok(HistoryStats {
             total_entries: entries.len(),

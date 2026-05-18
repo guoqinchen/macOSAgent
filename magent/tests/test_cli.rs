@@ -68,7 +68,10 @@ fn test_cli_parse_config_command_without_list() {
     let cli = Cli::try_parse_from(["magent", "config"]);
     assert!(cli.is_ok());
     let cli = cli.unwrap();
-    assert!(matches!(cli.command, Some(Commands::Config { list: false })));
+    assert!(matches!(
+        cli.command,
+        Some(Commands::Config { list: false })
+    ));
 }
 
 #[test]

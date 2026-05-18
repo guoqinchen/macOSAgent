@@ -1,10 +1,10 @@
 //! Tests for critical logic: Agent Loop edge cases, confirmation flow, serialization correctness
 
-use magent::llm::types::*;
-use magent::cli::CliOptions;
 use magent::agent::formatter::format_output;
-use magent::modules::ModuleRegistry;
 use magent::agent::planner::Planner;
+use magent::cli::CliOptions;
+use magent::llm::types::*;
+use magent::modules::ModuleRegistry;
 use magent::tools::ToolOutput;
 
 // ─── Agent Loop Boundary Bug Verification ───
@@ -40,7 +40,10 @@ fn test_agent_loop_max_iterations_boundary() {
     }
 
     // Bug: iteration >= MAX_ITERATIONS is true even when we broke on Stop
-    assert!(iteration >= MAX_ITERATIONS, "iteration should be at MAX_ITERATIONS");
+    assert!(
+        iteration >= MAX_ITERATIONS,
+        "iteration should be at MAX_ITERATIONS"
+    );
     assert!(stopped_normally, "We stopped normally with a Stop reason");
     assert!(!final_content.is_empty(), "Content should not be empty");
 
@@ -48,7 +51,10 @@ fn test_agent_loop_max_iterations_boundary() {
     // would overwrite final_content even though we broke with a Stop reason.
     // The correct check should also verify we didn't break normally.
     let should_warn = iteration >= MAX_ITERATIONS && !stopped_normally;
-    assert!(!should_warn, "Should NOT show max iterations warning when Stop received on last iteration");
+    assert!(
+        !should_warn,
+        "Should NOT show max iterations warning when Stop received on last iteration"
+    );
 }
 
 #[test]
@@ -69,7 +75,10 @@ fn test_agent_loop_actual_max_iterations_hit() {
     }
 
     let should_warn = iteration >= MAX_ITERATIONS && !stopped_normally;
-    assert!(should_warn, "Should show max iterations warning when all iterations were ToolCall");
+    assert!(
+        should_warn,
+        "Should show max iterations warning when all iterations were ToolCall"
+    );
 }
 
 // ─── History Entry Confirmation Bug ───
@@ -91,7 +100,10 @@ fn test_cancelled_operation_history_bug() {
 
     // BUG: confirmed is true, but the user explicitly cancelled!
     // The correct behavior should be: confirmed = false when user cancels
-    assert!(confirmed, "Current code sets confirmed=true for cancelled operations (BUG)");
+    assert!(
+        confirmed,
+        "Current code sets confirmed=true for cancelled operations (BUG)"
+    );
     // The correct assertion should be:
     // assert!(!confirmed, "Cancelled operations should NOT be confirmed");
 }
@@ -110,7 +122,10 @@ fn test_openai_tool_call_format() {
 
     // The arguments field in OpenAI format should be a JSON string
     let arguments_str = tool_call.arguments.to_string();
-    assert!(arguments_str.starts_with('{'), "Arguments should be a JSON object string");
+    assert!(
+        arguments_str.starts_with('{'),
+        "Arguments should be a JSON object string"
+    );
 
     // Verify we can parse it back
     let parsed: serde_json::Value = serde_json::from_str(&arguments_str).unwrap();
@@ -178,7 +193,11 @@ fn test_config_env_var_priority_logic() {
 
 #[test]
 fn test_format_empty_content() {
-    let opts = CliOptions { json: true, yes: false, limit: None };
+    let opts = CliOptions {
+        json: true,
+        yes: false,
+        limit: None,
+    };
     let result = format_output("", &opts);
     let parsed: serde_json::Value = serde_json::from_str(&result).unwrap();
     assert_eq!(parsed["data"]["content"], "");
@@ -186,7 +205,11 @@ fn test_format_empty_content() {
 
 #[test]
 fn test_format_content_with_special_chars() {
-    let opts = CliOptions { json: true, yes: false, limit: None };
+    let opts = CliOptions {
+        json: true,
+        yes: false,
+        limit: None,
+    };
     let content = "Line 1\nLine 2\n特殊字符 \"quotes\" 'apostrophes'";
     let result = format_output(content, &opts);
     let parsed: serde_json::Value = serde_json::from_str(&result).unwrap();

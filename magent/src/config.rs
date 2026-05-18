@@ -107,8 +107,7 @@ impl AppConfig {
         }
 
         let path = Self::config_path();
-        let content = toml::to_string_pretty(self)
-            .context("Failed to serialize config")?;
+        let content = toml::to_string_pretty(self).context("Failed to serialize config")?;
 
         fs::write(&path, content)
             .with_context(|| format!("Failed to write config file: {}", path.display()))?;

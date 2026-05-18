@@ -38,11 +38,7 @@ impl LlmClient for OpenAIClient {
         "openai"
     }
 
-    async fn chat(
-        &self,
-        messages: Vec<Message>,
-        tools: Vec<ToolSchema>,
-    ) -> Result<LlmResponse> {
+    async fn chat(&self, messages: Vec<Message>, tools: Vec<ToolSchema>) -> Result<LlmResponse> {
         let request_body = self.build_request_body(messages, tools);
 
         let response = self
@@ -58,11 +54,7 @@ impl LlmClient for OpenAIClient {
         let status = response.status();
         if !status.is_success() {
             let error_text = response.text().await.unwrap_or_default();
-            anyhow::bail!(
-                "OpenAI API error ({}): {}",
-                status,
-                error_text
-            );
+            anyhow::bail!("OpenAI API error ({}): {}", status, error_text);
         }
 
         let response_body: OpenAIChatResponse = response
@@ -81,10 +73,8 @@ impl OpenAIClient {
         messages: Vec<Message>,
         tools: Vec<ToolSchema>,
     ) -> serde_json::Value {
-        let openai_messages: Vec<serde_json::Value> = messages
-            .iter()
-            .map(|m| self.convert_message(m))
-            .collect();
+        let openai_messages: Vec<serde_json::Value> =
+            messages.iter().map(|m| self.convert_message(m)).collect();
 
         let mut body = serde_json::json!({
             "model": self.model,
@@ -164,22 +154,19 @@ impl OpenAIClient {
             _ => FinishReason::Stop,
         };
 
-        let tool_calls = choice
-            .message
-            .tool_calls
-            .map(|tcs| {
-                tcs.into_iter()
-                    .map(|tc| ToolCall {
-                        id: tc.id,
-                        name: tc.function.name,
-                        arguments: tc
-                            .function
-                            .arguments
-                            .parse::<serde_json::Value>()
-                            .unwrap_or(serde_json::Value::Null),
-                    })
-                    .collect::<Vec<_>>()
-            });
+        let tool_calls = choice.message.tool_calls.map(|tcs| {
+            tcs.into_iter()
+                .map(|tc| ToolCall {
+                    id: tc.id,
+                    name: tc.function.name,
+                    arguments: tc
+                        .function
+                        .arguments
+                        .parse::<serde_json::Value>()
+                        .unwrap_or(serde_json::Value::Null),
+                })
+                .collect::<Vec<_>>()
+        });
 
         let message = Message {
             role: MessageRole::Assistant,

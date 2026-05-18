@@ -112,7 +112,10 @@ fn test_max_iterations_is_reasonable() {
     // (can't access const directly from integration test, so test indirectly)
     const MAX_ITERATIONS: usize = 10;
     assert!(MAX_ITERATIONS > 0, "MAX_ITERATIONS should be positive");
-    assert!(MAX_ITERATIONS <= 50, "MAX_ITERATIONS should not be unreasonably high");
+    assert!(
+        MAX_ITERATIONS <= 50,
+        "MAX_ITERATIONS should not be unreasonably high"
+    );
 }
 
 // ─── CLI Options Tests ───

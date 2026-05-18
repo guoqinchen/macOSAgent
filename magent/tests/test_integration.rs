@@ -9,7 +9,9 @@ fn test_magent_help() {
     cmd.arg("--help")
         .assert()
         .success()
-        .stdout(predicate::str::contains("AI-powered macOS system management agent"))
+        .stdout(predicate::str::contains(
+            "AI-powered macOS system management agent",
+        ))
         .stdout(predicate::str::contains("init"))
         .stdout(predicate::str::contains("doctor"))
         .stdout(predicate::str::contains("config"))
@@ -48,10 +50,7 @@ fn test_magent_doctor() {
 #[test]
 fn test_magent_help_init() {
     let mut cmd = Command::cargo_bin("magent").unwrap();
-    cmd.arg("init")
-        .arg("--help")
-        .assert()
-        .success();
+    cmd.arg("init").arg("--help").assert().success();
 }
 
 #[test]

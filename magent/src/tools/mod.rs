@@ -8,7 +8,6 @@ pub use shell::ShellExecutor;
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 
 /// Tool output structure
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -67,51 +66,4 @@ pub trait Tool: Send + Sync {
 
     /// Execute the tool with the given arguments
     fn execute(&self, args: &serde_json::Value) -> Result<ToolOutput>;
-}
-
-/// Tool registry — stores and retrieves tools by name
-pub struct ToolRegistry {
-    tools: HashMap<String, Box<dyn Tool>>,
-}
-
-impl ToolRegistry {
-    /// Create a new empty tool registry
-    pub fn new() -> Self {
-        Self {
-            tools: HashMap::new(),
-        }
-    }
-
-    /// Register a tool
-    pub fn register(&mut self, tool: Box<dyn Tool>) {
-        self.tools.insert(tool.name().to_string(), tool);
-    }
-
-    /// Find a tool by name
-    pub fn find(&self, name: &str) -> Option<&dyn Tool> {
-        self.tools.get(name).map(|t| t.as_ref())
-    }
-
-    /// List all registered tools
-    pub fn list_all(&self) -> Vec<&dyn Tool> {
-        self.tools.values().map(|t| t.as_ref()).collect()
-    }
-
-    /// Get all tool schemas for LLM function calling
-    pub fn all_schemas(&self) -> Vec<crate::llm::types::ToolSchema> {
-        self.tools
-            .values()
-            .map(|t| crate::llm::types::ToolSchema {
-                name: t.name().to_string(),
-                description: t.description().to_string(),
-                parameters: t.parameters_schema(),
-            })
-            .collect()
-    }
-}
-
-impl Default for ToolRegistry {
-    fn default() -> Self {
-        Self::new()
-    }
 }

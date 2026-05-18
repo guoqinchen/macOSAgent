@@ -13,8 +13,8 @@ use crate::llm::{self, LlmClient};
 use crate::modules::ModuleRegistry;
 
 use self::executor::Executor;
-use self::planner::Planner;
 use self::formatter::format_output;
+use self::planner::Planner;
 
 /// Maximum number of Agent Loop iterations to prevent infinite loops
 const MAX_ITERATIONS: usize = 10;
@@ -94,14 +94,12 @@ impl Agent {
                             eprintln!("[magent] Tool call: {}({})", tc.name, tc.arguments);
 
                             // Execute the tool
-                            let tool_result = Executor::execute_tool_call(
-                                &self.registry,
-                                tc,
-                                opts,
-                            )?;
+                            let tool_result =
+                                Executor::execute_tool_call(&self.registry, tc, opts)?;
 
                             // Log to history
-                            let confirmed = if tool_result.metadata
+                            let confirmed = if tool_result
+                                .metadata
                                 .as_ref()
                                 .and_then(|m| m.get("cancelled"))
                                 .and_then(|v| v.as_bool())

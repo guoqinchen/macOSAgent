@@ -6,7 +6,6 @@ use serde_json::Value;
 use crate::tools::{shell::ShellExecutor, Tool, ToolOutput};
 
 /// Log entry classification
-#[derive(Debug, Clone)]
 pub enum LogCategory {
     Error,
     Fault,

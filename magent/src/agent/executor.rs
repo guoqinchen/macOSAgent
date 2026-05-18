@@ -25,10 +25,7 @@ impl Executor {
 
         // Check if the tool is dangerous and requires confirmation
         if tool.is_dangerous() && !opts.yes {
-            let confirmed = ConfirmTool::confirm_dangerous(
-                &tool_call.name,
-                &tool_call.arguments,
-            )?;
+            let confirmed = ConfirmTool::confirm_dangerous(&tool_call.name, &tool_call.arguments)?;
             if !confirmed {
                 return Ok(ToolOutput {
                     content: "操作已被用户取消".to_string(),

@@ -17,29 +17,27 @@ pub trait LlmClient: Send + Sync {
     fn name(&self) -> &str;
 
     /// Send a chat request with tool schemas, returning the LLM response
-    async fn chat(
-        &self,
-        messages: Vec<Message>,
-        tools: Vec<ToolSchema>,
-    ) -> Result<LlmResponse>;
+    async fn chat(&self, messages: Vec<Message>, tools: Vec<ToolSchema>) -> Result<LlmResponse>;
 }
 
 /// Create an LLM client based on the application configuration
 pub fn create_client(config: &AppConfig) -> Result<Box<dyn LlmClient>> {
     match config.llm_provider {
         LlmProvider::OpenAI => {
-            let api_key = config
-                .effective_openai_key()
-                .ok_or_else(|| anyhow!("OpenAI API key not configured. Set OPENAI_API_KEY or run 'magent init'"))?;
+            let api_key = config.effective_openai_key().ok_or_else(|| {
+                anyhow!("OpenAI API key not configured. Set OPENAI_API_KEY or run 'magent init'")
+            })?;
             Ok(Box::new(openai::OpenAIClient::new(
                 api_key,
                 config.openai_model.clone(),
             )))
         }
         LlmProvider::Claude => {
-            let api_key = config
-                .effective_anthropic_key()
-                .ok_or_else(|| anyhow!("Anthropic API key not configured. Set ANTHROPIC_API_KEY or run 'magent init'"))?;
+            let api_key = config.effective_anthropic_key().ok_or_else(|| {
+                anyhow!(
+                    "Anthropic API key not configured. Set ANTHROPIC_API_KEY or run 'magent init'"
+                )
+            })?;
             Ok(Box::new(claude::ClaudeClient::new(
                 api_key,
                 config.anthropic_model.clone(),

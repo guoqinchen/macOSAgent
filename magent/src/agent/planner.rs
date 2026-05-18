@@ -18,7 +18,11 @@ impl Planner {
         );
 
         for module in module_list {
-            prompt.push_str(&format!("- **{}**: {}\n", module.name(), module.description()));
+            prompt.push_str(&format!(
+                "- **{}**: {}\n",
+                module.name(),
+                module.description()
+            ));
         }
 
         prompt.push_str("\n## 可用工具\n\n");

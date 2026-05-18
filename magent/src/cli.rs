@@ -6,7 +6,9 @@ use clap::{Parser, Subcommand};
 #[derive(Parser, Debug)]
 #[command(name = "magent", version = "0.1.0")]
 #[command(about = "AI-powered macOS system management agent")]
-#[command(after_help = "Examples:\n  magent \"检查系统健康状况\"\n  magent \"列出所有正在运行的应用\"\n  magent \"清理缓存文件\" --yes\n  magent init")]
+#[command(
+    after_help = "Examples:\n  magent \"检查系统健康状况\"\n  magent \"列出所有正在运行的应用\"\n  magent \"清理缓存文件\" --yes\n  magent init"
+)]
 pub struct Cli {
     /// Natural language query for the agent
     #[arg(index = 1)]
