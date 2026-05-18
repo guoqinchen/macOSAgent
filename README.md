@@ -118,6 +118,7 @@ macOSAgent/
 
 ## 📚 文档
 
+- [部署指南](DEPLOYMENT.md) — 完整的安装、配置、卸载指南（必读）
 - [开发者文档](docs/README.md) — 文档索引和快速导航
 - [代码文档](docs/code/index.md) — 完整代码结构、模块详解、API 参考
 - [设计系统](DESIGN.md) — 视觉规范、调色板、组件样式
