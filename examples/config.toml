@@ -1,0 +1,27 @@
+# magent 配置文件示例
+# 路径: ~/.magent/config.toml
+# 生成: 首次运行 `magent init` 时自动创建
+
+# LLM 提供商: "openai" 或 "claude"
+llm_provider = "openai"
+
+# OpenAI 配置
+openai_api_key = "your-openai-api-key-here"
+openai_model = "gpt-4o"
+
+# Claude 配置（使用 Claude 时填入）
+# anthropic_api_key = "your-anthropic-api-key-here"
+anthropic_model = "claude-sonnet-4-20250514"
+
+# 默认输出格式: "friendly" 或 "json"
+default_format = "friendly"
+
+# Agent 配置
+# 最大迭代次数（防止无限循环）
+max_iterations = 10
+
+# 命令超时时间（秒）
+command_timeout = 30
+
+# 审计日志
+# history_path = "~/.magent/history.jsonl"

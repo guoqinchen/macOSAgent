@@ -1,21 +1,32 @@
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
+# Build artifacts
+/target/
+debug/
+**/*.pdb
 
-# WorkBuddy
-.workbuddy/
-.codebuddy/
-
-# Rust
-target/
-Cargo.lock
+# Cargo lock for libraries (keep for binaries)
+# Cargo.lock
 
 # IDE
+.idea/
+.vscode/
 *.swp
 *.swo
-.vscode/
-.idea/
+*~
 
-# Logs
-*.log
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.*
+
+# macOS Agent runtime
+.magent/
+
+# Large prototype files
+*.html
+
+# WorkBuddy
+.codebuddy/
+.workbuddy/

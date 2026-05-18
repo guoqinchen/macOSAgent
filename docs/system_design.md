@@ -60,18 +60,18 @@ magent 采用 **Agent Loop** 架构模式，核心流程为：
 
 ## 2. 文件列表及相对路径
 
+> **注**：`scripts/` 目录已迁移至项目根目录（`scripts/install.sh`）。
+
 ```
-magent/
+magent/                                  # ← 项目根 /magent/
 ├── Cargo.toml                          # 项目清单 + 依赖声明
 ├── Cargo.lock                          # 依赖锁定
-├── .gitignore                          # Git 忽略规则
-├── README.md                           # 项目说明
-├── scripts/
-│   └── install.sh                      # Homebrew 安装脚本
+├── README.md                           # crate 自述（重定向至项目根 README）
 └── src/
     ├── main.rs                         # 入口：CLI 解析 → 分发子命令/Agent Loop
     ├── cli.rs                          # clap derive 定义（Cli, Commands enum）
     ├── config.rs                       # 配置管理（加载/保存 config.toml）
+    ├── lib.rs                          # 库入口
     ├── agent/
     │   ├── mod.rs                      # Agent Loop 编排（run_agent 函数）
     │   ├── planner.rs                  # LLM 意图理解 + 工具选择
@@ -92,11 +92,21 @@ magent/
     │   │   ├── mod.rs                  # SystemMgmtModule 实现
     │   │   ├── process.rs              # 进程管理工具（list/kill/usage）
     │   │   └── permissions.rs          # 权限检测工具（check/request）
-    │   └── troubleshoot/
-    │       ├── mod.rs                  # TroubleshootModule 实现
-    │       ├── log_analyzer.rs         # 日志分析工具（log show 解析 + 分类）
-    │       ├── diagnostics.rs          # 智能诊断（症状→原因推断）
-    │       └── repair.rs              # 修复建议（诊断→修复命令生成 + 确认执行）
+    │   ├── troubleshoot/
+    │   │   ├── mod.rs                  # TroubleshootModule 实现
+    │   │   ├── log_analyzer.rs         # 日志分析工具（log show 解析 + 分类）
+    │   │   ├── diagnostics.rs          # 智能诊断（症状→原因推断）
+    │   │   └── repair.rs              # 修复建议（诊断→修复命令生成 + 确认执行）
+    │   ├── performance/
+    │   │   ├── mod.rs                  # PerformanceModule 实现
+    │   │   ├── memclean.rs             # 内存清理
+    │   │   ├── disk_analyze.rs         # 磁盘分析
+    │   │   └── startup.rs             # 启动项管理
+    │   └── toolchain/
+    │       ├── mod.rs                  # ToolchainModule 实现
+    │       ├── brew.rs                 # Homebrew 管理
+    │       ├── dev_env.rs              # 开发环境配置
+    │       └── cli_tools.rs            # CLI 工具安装
     ├── tools/
     │   ├── mod.rs                      # Tool trait + ToolRegistry
     │   ├── shell.rs                    # Shell 命令执行（std::process::Command 封装）
@@ -764,7 +774,7 @@ sequenceDiagram
 ### T01: 项目基础设施
 
 - **描述**：搭建 Rust 项目骨架，包含所有配置文件、入口文件、CLI 定义、配置管理
-- **涉及文件**：`Cargo.toml`, `.gitignore`, `scripts/install.sh`, `src/main.rs`, `src/cli.rs`, `src/config.rs`
+- **涉及文件**：`Cargo.toml`, `src/main.rs`, `src/cli.rs`, `src/config.rs`
 - **依赖任务**：无
 - **优先级**：P0
 - **预估复杂度**：M

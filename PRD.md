@@ -343,9 +343,15 @@ end
 
 ## 10. 设计资产
 
-已交付原型页面：`/Users/gq/macOS Agent/index.html`
-
-设计系统文档：`/Users/gq/macOS Agent/DESIGN.md`
+| 资产 | 路径 |
+|------|------|
+| 落地页原型 | `index.html` |
+| 设计系统文档 | `DESIGN.md` |
+| 架构文档 | `docs/system_design.md` |
+| 类图 | `docs/class-diagram.mermaid` |
+| 时序图 | `docs/sequence-diagram.mermaid` |
+| 安装脚本 | `scripts/install.sh` |
+| 用法示例 | `examples/` |
 
 核心设计原则（参考 DESIGN.md）：
 
