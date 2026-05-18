@@ -6,32 +6,46 @@ use magent::modules::ModuleRegistry;
 fn test_module_registry_new_with_defaults() {
     let registry = ModuleRegistry::new_with_defaults();
 
-    // Should have 3 modules: system_usage, system_mgmt, troubleshoot
+    // Should have 5 modules: system_usage, system_mgmt, troubleshoot, performance, toolchain
     let modules = registry.all_modules();
-    assert_eq!(modules.len(), 3);
+    assert_eq!(modules.len(), 5);
 
     let module_names: Vec<&str> = modules.iter().map(|m| m.name()).collect();
     assert!(module_names.contains(&"system_usage"));
     assert!(module_names.contains(&"system_mgmt"));
     assert!(module_names.contains(&"troubleshoot"));
+    assert!(module_names.contains(&"performance"));
+    assert!(module_names.contains(&"toolchain"));
 }
 
 #[test]
 fn test_module_registry_default_tools_registered() {
     let registry = ModuleRegistry::new_with_defaults();
 
-    // Should have 7 tools total: 2 (system_usage) + 2 (system_mgmt) + 3 (troubleshoot)
+    // Should have 13 tools total:
+    // 2 (system_usage) + 2 (system_mgmt) + 3 (troubleshoot) + 3 (performance) + 3 (toolchain)
     let schemas = registry.all_tool_schemas();
-    assert_eq!(schemas.len(), 7);
+    assert_eq!(schemas.len(), 13);
 
     let tool_names: Vec<&str> = schemas.iter().map(|s| s.name.as_str()).collect();
+    // system_usage
     assert!(tool_names.contains(&"app_manager"));
     assert!(tool_names.contains(&"file_ops"));
+    // system_mgmt
     assert!(tool_names.contains(&"process"));
     assert!(tool_names.contains(&"permissions"));
+    // troubleshoot
     assert!(tool_names.contains(&"log_analyzer"));
     assert!(tool_names.contains(&"diagnostics"));
     assert!(tool_names.contains(&"repair"));
+    // performance
+    assert!(tool_names.contains(&"mem_clean"));
+    assert!(tool_names.contains(&"disk_analyze"));
+    assert!(tool_names.contains(&"startup"));
+    // toolchain
+    assert!(tool_names.contains(&"brew"));
+    assert!(tool_names.contains(&"dev_env"));
+    assert!(tool_names.contains(&"cli_tools"));
 }
 
 #[test]
@@ -99,7 +113,7 @@ fn test_module_registry_tool_schemas_structure() {
 fn test_module_registry_default_trait() {
     let registry = ModuleRegistry::default();
     let modules = registry.all_modules();
-    assert_eq!(modules.len(), 3);
+    assert_eq!(modules.len(), 5);
 }
 
 #[test]

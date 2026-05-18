@@ -1,7 +1,9 @@
 //! Modules module — Module trait, ModuleRegistry, and business module implementations
 
+pub mod performance;
 pub mod system_mgmt;
 pub mod system_usage;
+pub mod toolchain;
 pub mod troubleshoot;
 
 use std::collections::HashMap;
@@ -42,6 +44,8 @@ impl ModuleRegistry {
         registry.register(Box::new(system_usage::SystemUsageModule::new()));
         registry.register(Box::new(system_mgmt::SystemMgmtModule::new()));
         registry.register(Box::new(troubleshoot::TroubleshootModule::new()));
+        registry.register(Box::new(performance::PerformanceModule::new()));
+        registry.register(Box::new(toolchain::ToolchainModule::new()));
         registry
     }
 

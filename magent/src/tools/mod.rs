@@ -4,6 +4,8 @@ pub mod applescript;
 pub mod confirm;
 pub mod shell;
 
+pub use shell::ShellExecutor;
+
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

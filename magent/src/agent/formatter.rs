@@ -97,6 +97,16 @@ fn style_line(
 
 /// Format output as structured JSON
 fn format_json_output(content: &str) -> String {
+    // Try to parse content as JSON for rich output
+    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(content) {
+        let json_output = serde_json::json!({
+            "success": true,
+            "data": parsed,
+            "message": "Agent completed successfully"
+        });
+        return serde_json::to_string_pretty(&json_output).unwrap_or_else(|_| content.to_string());
+    }
+
     let json_output = serde_json::json!({
         "success": true,
         "data": {

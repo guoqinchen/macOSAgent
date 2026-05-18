@@ -130,4 +130,78 @@ impl HistoryLog {
         let reader = BufReader::new(file);
         Ok(reader.lines().filter_map(|l| l.ok()).count())
     }
+
+    /// Query entries by tool name
+    pub fn query_by_tool(&self, tool_name: &str) -> Result<Vec<HistoryEntry>> {
+        let file = File::open(&self.path)
+            .with_context(|| format!("Failed to open history file: {}", self.path.display()))?;
+
+        let reader = BufReader::new(file);
+        let tool_lower = tool_name.to_lowercase();
+        let mut entries = Vec::new();
+
+        for line in reader.lines() {
+            let line = line?;
+            if let Ok(entry) = serde_json::from_str::<HistoryEntry>(&line) {
+                if entry.tool_name.to_lowercase().contains(&tool_lower) {
+                    entries.push(entry);
+                }
+            }
+        }
+
+        entries.reverse();
+        Ok(entries)
+    }
+
+    /// Export history as JSON array
+    pub fn export_json(&self, entries: &[HistoryEntry]) -> Result<String> {
+        serde_json::to_string_pretty(entries)
+            .with_context(|| "Failed to serialize history entries")
+    }
+
+    /// Clear history (delete file)
+    pub fn clear(&self) -> Result<()> {
+        if self.path.exists() {
+            fs::remove_file(&self.path)?;
+        }
+        Ok(())
+    }
+
+    /// Get statistics
+    pub fn stats(&self) -> Result<HistoryStats> {
+        let entries = self.all_entries()?;
+        let tool_counts: std::collections::HashMap<String, usize> = entries.iter()
+            .fold(std::collections::HashMap::new(), |mut acc, e| {
+                *acc.entry(e.tool_name.clone()).or_insert(0) += 1;
+                acc
+            });
+
+        Ok(HistoryStats {
+            total_entries: entries.len(),
+            tool_usage: tool_counts,
+        })
+    }
+
+    fn all_entries(&self) -> Result<Vec<HistoryEntry>> {
+        if !self.path.exists() {
+            return Ok(Vec::new());
+        }
+        let file = File::open(&self.path)?;
+        let reader = BufReader::new(file);
+        let mut entries = Vec::new();
+        for line in reader.lines() {
+            let line = line?;
+            if let Ok(entry) = serde_json::from_str::<HistoryEntry>(&line) {
+                entries.push(entry);
+            }
+        }
+        Ok(entries)
+    }
+}
+
+/// History statistics
+#[derive(Serialize, Deserialize, Debug)]
+pub struct HistoryStats {
+    pub total_entries: usize,
+    pub tool_usage: std::collections::HashMap<String, usize>,
 }
