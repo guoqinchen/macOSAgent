@@ -1,0 +1,63 @@
+sequenceDiagram
+    actor User
+    participant CLI as main.rs / cli.rs
+    participant Config as config.rs
+    participant Agent as agent/mod.rs
+    participant Planner as agent/planner.rs
+    participant LLM as llm/mod.rs
+    participant Registry as modules/mod.rs
+    participant Tool as Tool (impl)
+    participant Confirm as tools/confirm.rs
+    participant Shell as tools/shell.rs
+    participant Hist as history.rs
+    participant Fmt as agent/formatter.rs
+
+    User->>CLI: magent "检查系统健康状况"
+    CLI->>Config: AppConfig::load()
+    Config-->>CLI: AppConfig { provider: OpenAI, ... }
+    CLI->>Agent: Agent::new(config)
+    CLI->>Agent: agent.run(query, opts)
+
+    Agent->>Planner: build_system_prompt()
+    Note over Planner: 收集 Registry 中所有 ToolSchema<br/>构建含工具列表的 system prompt
+    Planner-->>Agent: system_prompt
+
+    Agent->>LLM: chat([system_msg, user_msg], tool_schemas)
+    Note over LLM: OpenAI / Claude API<br/>Function Calling / Tool Use
+    LLM-->>Agent: LlmResponse { tool_calls: [{name:"process_list", args:{}}] }
+
+    Agent->>Registry: find_tool("process_list")
+    Registry-->>Agent: &ProcessTool
+
+    Agent->>Tool: is_dangerous()
+    Tool-->>Agent: false (进程列表非危险操作)
+
+    Agent->>Tool: execute({})
+    Tool->>Shell: execute("ps", ["aux"])
+    Shell-->>Tool: CmdOutput { stdout, stderr }
+    Tool-->>Agent: ToolOutput { content: "进程列表JSON..." }
+
+    Agent->>LLM: chat([.., tool_result_msg], tool_schemas)
+    Note over LLM: LLM 继续推理<br/>可能调用更多工具
+    LLM-->>Agent: LlmResponse { tool_calls: [{name:"log_analyzer_fetch", args:{predicate:"error", last:"1h"}}] }
+
+    Agent->>Registry: find_tool("log_analyzer_fetch")
+    Registry-->>Agent: &LogAnalyzerTool
+
+    Agent->>Tool: is_dangerous()
+    Tool-->>Agent: false
+
+    Agent->>Tool: execute({predicate:"error", last:"1h"})
+    Tool->>Shell: execute("log", ["show", "--predicate", "messageType == 16", "--last", "1h"])
+    Shell-->>Tool: CmdOutput { stdout: "日志内容..." }
+    Tool-->>Agent: ToolOutput { content: "分类后的错误日志..." }
+
+    Agent->>LLM: chat([.., tool_result_msg], tool_schemas)
+    Note over LLM: LLM 汇总所有工具结果<br/>生成最终回答
+    LLM-->>Agent: LlmResponse { finish_reason: Stop, content: "系统健康状况..." }
+
+    Agent->>Hist: append(HistoryEntry { query, tool_name, result, ... })
+    Agent->>Fmt: format_output(llm_content, opts)
+    Fmt-->>Agent: formatted output
+    Agent-->>CLI: AgentOutput
+    CLI-->>User: 🔍 正在扫描系统...<br/>✅ CPU 使用率: 23% — 正常<br/>⚠️ 内存: 87% — 建议清理缓存

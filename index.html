@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!--
+    macOS Agent CLI — Landing Page Prototype
+    设计系统: Warp × Linear 混合体系
+    原型类型: web-prototype (Landing Page)
+    生成时间: 2025-07
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>macOS Agent CLI — 让 AI 成为你的 macOS 专家</title>
+  <meta name="description" content="通过自然语言对话，掌控 macOS 的每一个细节——系统管理、故障排查、性能优化，一句话搞定。">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       CSS DESIGN TOKENS — Warp × Linear 混合体系
+       ============================================================ */
+    :root {
+      /* ========== BACKGROUND ========== */
+      --color-bg-base: #0A0A0B;
+      --color-bg-surface: #111113;
+      --color-bg-elevated: #18181B;
+      --color-bg-subtle: #1E1E22;
+      --color-bg-hover: #27272A;
+      --color-bg-active: #2E2E33;
+
+      /* ========== TEXT / FOREGROUND ========== */
+      --color-text-primary: #F0F0F3;
+      --color-text-secondary: #A1A1AA;
+      --color-text-tertiary: #71717A;
+      --color-text-muted: #52525B;
+      --color-text-inverse: #0A0A0B;
+      --color-text-on-accent: #FFFFFF;
+
+      /* ========== ACCENT — CYAN ========== */
+      --color-accent-cyan: #00C9FF;
+      --color-accent-cyan-hover: #33D4FF;
+      --color-accent-cyan-muted: rgba(0, 201, 255, 0.15);
+
+      /* ========== ACCENT — PURPLE ========== */
+      --color-accent-purple: #7B61FF;
+      --color-accent-purple-hover: #9580FF;
+      --color-accent-purple-muted: rgba(123, 97, 255, 0.15);
+
+      /* ========== CODE HIGHLIGHT ========== */
+      --color-code-green: #00FF88;
+      --color-code-green-muted: rgba(0, 255, 136, 0.12);
+      --color-code-yellow: #FFD866;
+      --color-code-red: #FF6B6B;
+      --color-code-orange: #FF9F43;
+      --color-code-comment: #6A9955;
+      --color-code-keyword: #C586C0;
+      --color-code-function: #DCDCAA;
+      --color-code-string: #CE9178;
+      --color-code-variable: #9CDCFE;
+
+      /* ========== BORDER ========== */
+      --color-border-default: rgba(255, 255, 255, 0.08);
+      --color-border-subtle: rgba(255, 255, 255, 0.04);
+      --color-border-strong: rgba(255, 255, 255, 0.15);
+      --color-border-accent: rgba(0, 201, 255, 0.40);
+
+      /* ========== SEMANTIC ========== */
+      --color-success: #00FF88;
+      --color-warning: #FFD866;
+      --color-danger: #FF6B6B;
+      --color-info: #00C9FF;
+
+      /* ========== GRADIENT ========== */
+      --gradient-accent: linear-gradient(135deg, #00C9FF 0%, #7B61FF 100%);
+      --gradient-accent-hover: linear-gradient(135deg, #33D4FF 0%, #9580FF 100%);
+      --gradient-hero-glow: radial-gradient(ellipse at 50% 0%, rgba(0, 201, 255, 0.12) 0%, transparent 60%);
+      --gradient-terminal-glow: radial-gradient(ellipse at 50% 100%, rgba(0, 255, 136, 0.08) 0%, transparent 50%);
+
+      /* ========== TYPOGRAPHY ========== */
+      --font-heading: 'Inter', -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      --font-body: 'Inter', -apple-system, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Cascadia Code', 'Menlo', monospace;
+
+      --text-display: 3.5rem;
+      --text-h1: 2.5rem;
+      --text-h2: 1.75rem;
+      --text-h3: 1.375rem;
+      --text-h4: 1.125rem;
+      --text-body: 1rem;
+      --text-body-sm: 0.875rem;
+      --text-caption: 0.8125rem;
+      --text-overline: 0.6875rem;
+      --text-code: 0.875rem;
+      --text-code-sm: 0.8125rem;
+
+      --leading-display: 1.05;
+      --leading-h1: 1.15;
+      --leading-h2: 1.25;
+      --leading-h3: 1.35;
+      --leading-h4: 1.40;
+      --leading-body: 1.65;
+      --leading-body-sm: 1.55;
+      --leading-code: 1.70;
+
+      --tracking-display: -0.03em;
+      --tracking-h1: -0.02em;
+      --tracking-h2: -0.01em;
+      --tracking-overline: 0.08em;
+
+      --weight-regular: 400;
+      --weight-medium: 500;
+      --weight-semibold: 600;
+      --weight-bold: 700;
+      --weight-extrabold: 800;
+
+      /* ========== SPACING ========== */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --space-16: 64px;
+      --space-20: 80px;
+      --space-24: 96px;
+
+      /* ========== BORDER RADIUS ========== */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --radius-2xl: 20px;
+      --radius-full: 9999px;
+
+      /* ========== SHADOW / GLOW ========== */
+      --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-raised: 0 4px 12px rgba(0, 0, 0, 0.4);
+      --shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.5);
+      --shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.6);
+      --glow-cyan: 0 0 20px rgba(0, 201, 255, 0.15);
+      --glow-purple: 0 0 20px rgba(123, 97, 255, 0.15);
+      --glow-green: 0 0 20px rgba(0, 255, 136, 0.10);
+      --glow-cyan-cta: 0 4px 20px rgba(0, 201, 255, 0.3);
+      --glow-cyan-card: 0 0 20px rgba(0, 201, 255, 0.06);
+
+      /* ========== Z-INDEX ========== */
+      --z-base: 0;
+      --z-sticky: 100;
+      --z-dropdown: 200;
+      --z-overlay: 300;
+      --z-modal: 400;
+      --z-toast: 500;
+
+      /* ========== LAYOUT ========== */
+      --container-max: 1200px;
+      --container-narrow: 960px;
+      --container-tight: 720px;
+      --nav-height: 64px;
+      --terminal-titlebar: 36px;
+
+      /* ========== TRANSITION ========== */
+      --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-default: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-body);
+      font-weight: var(--weight-regular);
+      line-height: var(--leading-body);
+      color: var(--color-text-primary);
+      background-color: var(--color-bg-base);
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       UTILITY
+       ============================================================ */
+    .container {
+      max-width: var(--container-max);
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: var(--space-6);
+      padding-right: var(--space-6);
+    }
+
+    .container--narrow {
+      max-width: var(--container-narrow);
+    }
+
+    .container--tight {
+      max-width: var(--container-tight);
+    }
+
+    a {
+      color: var(--color-accent-cyan);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    a:hover {
+      color: var(--color-accent-cyan-hover);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--color-bg-hover);
+      border-radius: var(--radius-full);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-bg-active);
+    }
+
+    /* ============================================================
+       ANIMATIONS
+       ============================================================ */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .hero-fade-up {
+      opacity: 0;
+      animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .hero-fade-up--delay-1 { animation-delay: 0.1s; }
+    .hero-fade-up--delay-2 { animation-delay: 0.25s; }
+    .hero-fade-up--delay-3 { animation-delay: 0.4s; }
+    .hero-fade-up--delay-4 { animation-delay: 0.55s; }
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: var(--z-sticky);
+      height: var(--nav-height);
+      background: rgba(10, 10, 11, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .nav__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--space-6);
+    }
+
+    .nav__logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      text-decoration: none;
+      color: var(--color-text-primary);
+    }
+
+    .nav__logo-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    .nav__logo-text {
+      font-family: var(--font-heading);
+      font-size: var(--text-h4);
+      font-weight: var(--weight-bold);
+      letter-spacing: -0.01em;
+    }
+
+    .nav__links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+      list-style: none;
+    }
+
+    .nav__link {
+      font-size: var(--text-body-sm);
+      font-weight: var(--weight-medium);
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    .nav__link:hover {
+      color: var(--color-text-primary);
+    }
+
+    .nav__cta {
+      /* Primary Button */
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gradient-accent);
+      color: var(--color-text-on-accent);
+      font-family: var(--font-body);
+      font-size: var(--text-body-sm);
+      font-weight: var(--weight-semibold);
+      padding: 10px 24px;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+    }
+
+    .nav__cta:hover {
+      background: var(--gradient-accent-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--glow-cyan-cta);
+      color: var(--color-text-on-accent);
+    }
+
+    .nav__cta:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    /* Mobile menu button */
+    .nav__menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      padding: var(--space-2);
+    }
+
+    .nav__menu-btn:hover {
+      color: var(--color-text-primary);
+    }
+
+    /* Mobile menu overlay */
+    .nav__mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      background: rgba(10, 10, 11, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--color-border-default);
+      padding: var(--space-6);
+      z-index: var(--z-dropdown);
+    }
+
+    .nav__mobile-menu.is-open {
+      display: block;
+    }
+
+    .nav__mobile-menu .nav__link {
+      display: block;
+      padding: var(--space-4) 0;
+      font-size: var(--text-body);
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .nav__mobile-menu .nav__link:last-child {
+      border-bottom: none;
+    }
+
+    .nav__mobile-menu .nav__cta {
+      width: 100%;
+      margin-top: var(--space-4);
+      padding: var(--space-4) var(--space-6);
+    }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    .hero {
+      position: relative;
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--nav-height) + var(--space-24)) var(--space-6) var(--space-24);
+      overflow: hidden;
+    }
+
+    .hero__glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60%;
+      background: var(--gradient-hero-glow);
+      pointer-events: none;
+    }
+
+    .hero__content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 800px;
+    }
+
+    .hero__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      background: var(--color-accent-cyan-muted);
+      color: var(--color-accent-cyan);
+      font-size: var(--text-overline);
+      font-weight: var(--weight-semibold);
+      letter-spacing: var(--tracking-overline);
+      text-transform: uppercase;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-full);
+      margin-bottom: var(--space-8);
+    }
+
+    .hero__title {
+      font-family: var(--font-heading);
+      font-size: var(--text-display);
+      font-weight: var(--weight-extrabold);
+      line-height: var(--leading-display);
+      letter-spacing: var(--tracking-display);
+      color: var(--color-text-primary);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      margin-bottom: var(--space-6);
+    }
+
+    .hero__title-accent {
+      background: var(--gradient-accent);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero__subtitle {
+      font-size: var(--text-body);
+      font-weight: var(--weight-regular);
+      line-height: var(--leading-body);
+      color: var(--color-text-secondary);
+      max-width: 600px;
+      margin: 0 auto var(--space-10);
+    }
+
+    .hero__actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      font-family: var(--font-body);
+      font-size: var(--text-body-sm);
+      font-weight: var(--weight-semibold);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn--primary {
+      background: var(--gradient-accent);
+      color: var(--color-text-on-accent);
+      padding: 12px 28px;
+      border: none;
+    }
+
+    .btn--primary:hover {
+      background: var(--gradient-accent-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--glow-cyan-cta);
+      color: var(--color-text-on-accent);
+    }
+
+    .btn--primary:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .btn--secondary {
+      background: transparent;
+      color: var(--color-accent-cyan);
+      border: 1px solid var(--color-border-accent);
+      padding: 12px 28px;
+    }
+
+    .btn--secondary:hover {
+      background: var(--color-accent-cyan-muted);
+      border-color: var(--color-accent-cyan);
+      color: var(--color-accent-cyan-hover);
+    }
+
+    /* Hero terminal preview */
+    .hero__terminal-preview {
+      margin-top: var(--space-16);
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .terminal-mini {
+      background: var(--color-bg-base);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .terminal-mini__titlebar {
+      height: var(--terminal-titlebar);
+      background: var(--color-bg-elevated);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-4);
+      gap: var(--space-2);
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .terminal-mini__dot {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--radius-full);
+    }
+
+    .terminal-mini__dot--red { background: #FF5F57; }
+    .terminal-mini__dot--yellow { background: #FEBC2E; }
+    .terminal-mini__dot--green { background: #28C840; }
+
+    .terminal-mini__title {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      color: var(--color-text-tertiary);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .terminal-mini__body {
+      padding: var(--space-4) var(--space-5);
+      font-family: var(--font-mono);
+      font-size: var(--text-code-sm);
+      line-height: var(--leading-code);
+      color: var(--color-text-secondary);
+    }
+
+    .terminal-mini__prompt {
+      color: var(--color-code-green);
+    }
+
+    .terminal-mini__cursor {
+      display: inline-block;
+      width: 8px;
+      height: 16px;
+      background: var(--color-accent-cyan);
+      animation: blink 1s step-end infinite;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+    }
+
+    /* ============================================================
+       FEATURES GRID
+       ============================================================ */
+    .features {
+      padding: var(--space-20) 0;
+    }
+
+    .features__header {
+      text-align: center;
+      margin-bottom: var(--space-16);
+    }
+
+    .features__overline {
+      font-size: var(--text-overline);
+      font-weight: var(--weight-semibold);
+      letter-spacing: var(--tracking-overline);
+      text-transform: uppercase;
+      color: var(--color-accent-cyan);
+      margin-bottom: var(--space-4);
+    }
+
+    .features__title {
+      font-family: var(--font-heading);
+      font-size: var(--text-h1);
+      font-weight: var(--weight-bold);
+      line-height: var(--leading-h1);
+      letter-spacing: var(--tracking-h1);
+      color: var(--color-text-primary);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    .features__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-6);
+    }
+
+    .feature-card {
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      transition: all var(--transition-default);
+    }
+
+    .feature-card:hover {
+      border-color: var(--color-border-strong);
+      box-shadow: var(--glow-cyan-card);
+    }
+
+    .feature-card__icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-accent-cyan-muted);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-5);
+    }
+
+    .feature-card__icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .feature-card__title {
+      font-family: var(--font-heading);
+      font-size: var(--text-h3);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-h3);
+      color: var(--color-text-primary);
+      margin-bottom: var(--space-3);
+    }
+
+    .feature-card__desc {
+      font-size: var(--text-body-sm);
+      line-height: var(--leading-body-sm);
+      color: var(--color-text-secondary);
+    }
+
+    /* ============================================================
+       TERMINAL DEMO
+       ============================================================ */
+    .terminal-demo {
+      position: relative;
+      padding: var(--space-20) 0 var(--space-24);
+    }
+
+    .terminal-demo__glow {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 50%;
+      background: var(--gradient-terminal-glow);
+      pointer-events: none;
+    }
+
+    .terminal-demo__header {
+      text-align: center;
+      margin-bottom: var(--space-12);
+      position: relative;
+      z-index: 1;
+    }
+
+    .terminal-demo__overline {
+      font-size: var(--text-overline);
+      font-weight: var(--weight-semibold);
+      letter-spacing: var(--tracking-overline);
+      text-transform: uppercase;
+      color: var(--color-accent-cyan);
+      margin-bottom: var(--space-4);
+    }
+
+    .terminal-demo__title {
+      font-family: var(--font-heading);
+      font-size: var(--text-h1);
+      font-weight: var(--weight-bold);
+      line-height: var(--leading-h1);
+      letter-spacing: var(--tracking-h1);
+      color: var(--color-text-primary);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    .terminal-window {
+      position: relative;
+      z-index: 1;
+      max-width: var(--container-narrow);
+      margin: 0 auto;
+      background: var(--color-bg-base);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .terminal-window__titlebar {
+      height: var(--terminal-titlebar);
+      background: var(--color-bg-elevated);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-4);
+      gap: var(--space-2);
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .terminal-window__dot {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--radius-full);
+    }
+
+    .terminal-window__dot--red { background: #FF5F57; }
+    .terminal-window__dot--yellow { background: #FEBC2E; }
+    .terminal-window__dot--green { background: #28C840; }
+
+    .terminal-window__title-text {
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      color: var(--color-text-tertiary);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .terminal-window__body {
+      padding: var(--space-5) var(--space-6);
+      font-family: var(--font-mono);
+      font-size: var(--text-code);
+      line-height: var(--leading-code);
+      overflow-x: auto;
+    }
+
+    .terminal-window__line {
+      margin-bottom: var(--space-1);
+      white-space: pre;
+    }
+
+    .terminal-window__line:last-child {
+      margin-bottom: 0;
+    }
+
+    .t-prompt {
+      color: var(--color-code-green);
+    }
+
+    .t-command {
+      color: var(--color-text-primary);
+    }
+
+    .t-success {
+      color: var(--color-code-green);
+    }
+
+    .t-warning {
+      color: var(--color-code-yellow);
+    }
+
+    .t-error {
+      color: var(--color-code-red);
+    }
+
+    .t-info {
+      color: var(--color-accent-cyan);
+    }
+
+    .t-suggestion {
+      color: var(--color-accent-purple);
+    }
+
+    .t-dim {
+      color: var(--color-text-tertiary);
+    }
+
+    .t-highlight {
+      color: var(--color-code-orange);
+    }
+
+    .t-scanning {
+      color: var(--color-info);
+    }
+
+    .t-rocket {
+      color: var(--color-code-green);
+    }
+
+    .terminal-window__line--highlight {
+      background: var(--color-code-green-muted);
+      margin-left: calc(var(--space-6) * -1);
+      margin-right: calc(var(--space-6) * -1);
+      padding-left: var(--space-6);
+      padding-right: var(--space-6);
+    }
+
+    .terminal-window__divider {
+      border: none;
+      border-top: 1px solid var(--color-border-subtle);
+      margin: var(--space-4) 0;
+    }
+
+    /* ============================================================
+       QUICK START
+       ============================================================ */
+    .quick-start {
+      padding: var(--space-20) 0;
+    }
+
+    .quick-start__header {
+      text-align: center;
+      margin-bottom: var(--space-12);
+    }
+
+    .quick-start__title {
+      font-family: var(--font-heading);
+      font-size: var(--text-h1);
+      font-weight: var(--weight-bold);
+      line-height: var(--leading-h1);
+      letter-spacing: var(--tracking-h1);
+      color: var(--color-text-primary);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    .quick-start__steps {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-5);
+      background: var(--color-bg-surface);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      transition: border-color var(--transition-default);
+    }
+
+    .step:hover {
+      border-color: var(--color-border-strong);
+    }
+
+    .step__number {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-accent-cyan-muted);
+      color: var(--color-accent-cyan);
+      font-family: var(--font-heading);
+      font-size: var(--text-body-sm);
+      font-weight: var(--weight-bold);
+      border-radius: var(--radius-md);
+    }
+
+    .step__content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step__label {
+      font-size: var(--text-overline);
+      font-weight: var(--weight-semibold);
+      letter-spacing: var(--tracking-overline);
+      text-transform: uppercase;
+      color: var(--color-accent-cyan);
+      margin-bottom: var(--space-2);
+    }
+
+    .step__command {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      background: var(--color-bg-subtle);
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-md);
+      padding: 10px 20px;
+      font-family: var(--font-mono);
+      font-size: var(--text-code);
+      color: var(--color-code-green);
+    }
+
+    .step__command-text {
+      flex: 1;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .step__copy {
+      flex-shrink: 0;
+      background: none;
+      border: none;
+      color: var(--color-text-tertiary);
+      cursor: pointer;
+      padding: var(--space-1);
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step__copy:hover {
+      color: var(--color-accent-cyan);
+      background: var(--color-accent-cyan-muted);
+    }
+
+    .step__copy svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .quick-start__cta {
+      text-align: center;
+      margin-top: var(--space-10);
+    }
+
+    .quick-start__cta-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--color-accent-cyan);
+      font-size: var(--text-body-sm);
+      font-weight: var(--weight-medium);
+      text-decoration: none;
+      transition: all var(--transition-fast);
+    }
+
+    .quick-start__cta-link:hover {
+      color: var(--color-accent-cyan-hover);
+      gap: var(--space-3);
+    }
+
+    .quick-start__cta-link svg {
+      width: 16px;
+      height: 16px;
+      transition: transform var(--transition-fast);
+    }
+
+    .quick-start__cta-link:hover svg {
+      transform: translateX(2px);
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .footer {
+      border-top: 1px solid var(--color-border-default);
+      padding: var(--space-12) 0 var(--space-8);
+    }
+
+    .footer__top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding-bottom: var(--space-10);
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .footer__brand {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .footer__logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      text-decoration: none;
+      color: var(--color-text-primary);
+    }
+
+    .footer__logo-icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    .footer__logo-text {
+      font-family: var(--font-heading);
+      font-size: var(--text-body);
+      font-weight: var(--weight-bold);
+    }
+
+    .footer__copyright {
+      font-size: var(--text-caption);
+      color: var(--color-text-muted);
+    }
+
+    .footer__links-group {
+      display: flex;
+      gap: var(--space-16);
+    }
+
+    .footer__links-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .footer__links-heading {
+      font-size: var(--text-caption);
+      font-weight: var(--weight-semibold);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-1);
+    }
+
+    .footer__link {
+      font-size: var(--text-caption);
+      color: var(--color-text-tertiary);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    .footer__link:hover {
+      color: var(--color-text-primary);
+    }
+
+    .footer__social {
+      display: flex;
+      gap: var(--space-4);
+    }
+
+    .footer__social-link {
+      color: var(--color-text-tertiary);
+      transition: color var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer__social-link:hover {
+      color: var(--color-text-primary);
+    }
+
+    .footer__social-link svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .footer__bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: var(--space-8);
+    }
+
+    .footer__compatibility {
+      font-size: var(--text-caption);
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .footer__compatibility-dot {
+      width: 3px;
+      height: 3px;
+      background: var(--color-text-muted);
+      border-radius: var(--radius-full);
+    }
+
+    /* ============================================================
+       RESPONSIVE — Tablet (640px – 1024px)
+       ============================================================ */
+    @media (max-width: 1024px) {
+      .features__grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero__title {
+        font-size: 2.75rem;
+      }
+
+      .footer__links-group {
+        gap: var(--space-10);
+      }
+    }
+
+    /* ============================================================
+       RESPONSIVE — Mobile (< 640px)
+       ============================================================ */
+    @media (max-width: 640px) {
+      :root {
+        --text-display: 2.25rem;
+        --text-h1: 1.75rem;
+      }
+
+      .nav__links {
+        display: none;
+      }
+
+      .nav__cta--desktop {
+        display: none;
+      }
+
+      .nav__menu-btn {
+        display: block;
+      }
+
+      .features__grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: 75vh;
+        padding: calc(var(--nav-height) + var(--space-16)) var(--space-4) var(--space-16);
+      }
+
+      .hero__subtitle {
+        font-size: var(--text-body-sm);
+      }
+
+      .hero__actions {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .btn--primary,
+      .btn--secondary {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .terminal-window__body {
+        padding: var(--space-4) var(--space-4);
+        font-size: var(--text-code-sm);
+      }
+
+      .terminal-mini {
+        display: none;
+      }
+
+      .step {
+        flex-direction: column;
+        gap: var(--space-3);
+      }
+
+      .step__command {
+        padding: var(--space-3) var(--space-4);
+      }
+
+      .footer__top {
+        flex-direction: column;
+        gap: var(--space-8);
+      }
+
+      .footer__links-group {
+        flex-direction: column;
+        gap: var(--space-6);
+      }
+
+      .footer__bottom {
+        flex-direction: column;
+        gap: var(--space-4);
+        align-items: flex-start;
+      }
+    }
+
+    /* ============================================================
+       ACCESSIBILITY — Reduced Motion
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-fade-up { animation: none; opacity: 1; }
+      .terminal-mini__cursor { animation: none; opacity: 1; }
+    }
+
+    /* ============================================================
+       ACCESSIBILITY — Focus Visible
+       ============================================================ */
+    .btn:focus-visible,
+    .nav__cta:focus-visible,
+    .nav__link:focus-visible,
+    .step__copy:focus-visible {
+      outline: 2px solid var(--color-accent-cyan);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ============================================================
+       NAVIGATION
+       ============================================================ -->
+  <nav class="nav">
+    <div class="nav__inner">
+      <a href="#" class="nav__logo">
+        <svg class="nav__logo-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="28" height="28" rx="7" fill="var(--color-accent-cyan-muted)"/>
+          <path d="M8 8L14 14L8 20" stroke="var(--color-accent-cyan)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="14" y1="20" x2="20" y2="20" stroke="var(--color-accent-cyan)" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span class="nav__logo-text">macOS Agent</span>
+      </a>
+
+      <ul class="nav__links">
+        <li><a href="#features" class="nav__link">功能</a></li>
+        <li><a href="#demo" class="nav__link">演示</a></li>
+        <li><a href="#quick-start" class="nav__link">文档</a></li>
+        <li><a href="#" class="nav__link">GitHub</a></li>
+      </ul>
+
+      <a href="#quick-start" class="nav__cta nav__cta--desktop">开始使用</a>
+
+      <button class="nav__menu-btn" id="menuBtn" aria-label="打开菜单">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="nav__mobile-menu" id="mobileMenu">
+      <a href="#features" class="nav__link">功能</a>
+      <a href="#demo" class="nav__link">演示</a>
+      <a href="#quick-start" class="nav__link">文档</a>
+      <a href="#" class="nav__link">GitHub</a>
+      <a href="#quick-start" class="nav__cta">开始使用</a>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO
+       ============================================================ -->
+  <section class="hero">
+    <div class="hero__glow"></div>
+
+    <div class="hero__content">
+      <div class="hero__badge hero-fade-up hero-fade-up--delay-1">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <circle cx="6" cy="6" r="6" fill="var(--color-accent-cyan)"/>
+        </svg>
+        Open Source CLI Tool
+      </div>
+
+      <h1 class="hero__title hero-fade-up hero-fade-up--delay-2">
+        让 AI 成为你的<br><span class="hero__title-accent">macOS 专家</span>
+      </h1>
+
+      <p class="hero__subtitle hero-fade-up hero-fade-up--delay-3">
+        通过自然语言对话，掌控 macOS 的每一个细节——系统管理、故障排查、性能优化，一句话搞定
+      </p>
+
+      <div class="hero__actions hero-fade-up hero-fade-up--delay-4">
+        <a href="#quick-start" class="btn btn--primary">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          快速安装
+        </a>
+        <a href="#quick-start" class="btn btn--secondary">查看文档</a>
+      </div>
+
+      <div class="hero__terminal-preview hero-fade-up hero-fade-up--delay-4">
+        <div class="terminal-mini">
+          <div class="terminal-mini__titlebar">
+            <span class="terminal-mini__dot terminal-mini__dot--red"></span>
+            <span class="terminal-mini__dot terminal-mini__dot--yellow"></span>
+            <span class="terminal-mini__dot terminal-mini__dot--green"></span>
+            <span class="terminal-mini__title">zsh — magent</span>
+          </div>
+          <div class="terminal-mini__body">
+            <span class="terminal-mini__prompt">$</span> magent "检查磁盘空间"<br>
+            <span class="t-success">✓</span> 磁盘: 142GB/512GB 可用<span class="terminal-mini__cursor"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FEATURES GRID
+       ============================================================ -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="features__header">
+        <p class="features__overline">Core Capabilities</p>
+        <h2 class="features__title">六大核心能力，全面覆盖 macOS 运维</h2>
+      </div>
+
+      <div class="features__grid">
+        <!-- 1. 系统使用 -->
+        <div class="feature-card">
+          <div class="feature-card__icon">
+            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="3" width="16" height="11" rx="2" stroke="var(--color-accent-cyan)" stroke-width="1.5"/>
+              <line x1="7" y1="17" x2="13" y2="17" stroke="var(--color-accent-cyan)" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="10" y1="14" x2="10" y2="17" stroke="var(--color-accent-cyan)" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">系统使用</h3>
+          <p class="feature-card__desc">App 管理、文件操作、快捷键自动化，用自然语言操控 macOS 日常任务</p>
+        </div>
+
+        <!-- 2. 系统管理 -->
+        <div class="feature-card">
+          <div class="feature-card__icon">
+            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="10" cy="10" r="7" stroke="var(--color-accent-cyan)" stroke-width="1.5"/>
+              <circle cx="10" cy="10" r="2.5" fill="var(--color-accent-cyan)" opacity="0.4"/>
+              <line x1="10" y1="3" x2="10" y2="5" stroke="var(--color-accent-cyan)" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="10" y1="15" x2="10" y2="17" stroke="var(--color-accent-cyan)" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="3" y1="10" x2="5" y2="10" stroke="var(--color-accent-cyan)" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="15" y1="10" x2="17" y2="10" stroke="var(--color-accent-cyan)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">系统管理</h3>
+          <p class="feature-card__desc">权限控制、进程管理、网络配置与系统服务，深度管理无需记忆复杂命令</p>
+        </div>
+
+        <!-- 3. 故障排查 -->
+        <div class="feature-card">
+          <div class="feature-card__icon">
+            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="9" cy="9" r="6" stroke="var(--color-accent-cyan)" stroke-width="1.5"/>
+              <line x1="13.5" y1="13.5" x2="17" y2="17" stroke="var(--color-accent-cyan)" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="7" y1="9" x2="11" y2="9" stroke="var(--color-accent-cyan)" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="9" y1="7" x2="9" y2="11" stroke="var(--color-accent-cyan)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">故障排查</h3>
+          <p class="feature-card__desc">日志分析、智能诊断、修复建议生成，定位问题从小时级缩短到秒级</p>
+        </div>
+
+        <!-- 4. 性能优化 -->
+        <div class="feature-card">
+          <div class="feature-card__icon">
+            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 17L7 11L10 14L13 8L17 3" stroke="var(--color-accent-cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="17" cy="3" r="1.5" fill="var(--color-accent-cyan)"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">性能优化</h3>
+          <p class="feature-card__desc">内存清理、磁盘优化、启动项管理与调优策略，让 Mac 始终保持最佳状态</p>
+        </div>
+
+        <!-- 5. 安全防护 -->
+        <div class="feature-card">
+          <div class="feature-card__icon">
+            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 2L3 5.5V10C3 14 6 17.5 10 18.5C14 17.5 17 14 17 10V5.5L10 2Z" stroke="var(--color-accent-cyan)" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M8 10L9.5 11.5L12.5 8.5" stroke="var(--color-accent-cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">安全防护</h3>
+          <p class="feature-card__desc">隐私设置、防火墙规则、安全审计报告，系统安全状况一目了然</p>
+        </div>
+
+        <!-- 6. 工具生态 -->
+        <div class="feature-card">
+          <div class="feature-card__icon">
+            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="6" height="6" rx="1" stroke="var(--color-accent-cyan)" stroke-width="1.5"/>
+              <rect x="11" y="3" width="6" height="6" rx="1" stroke="var(--color-accent-cyan)" stroke-width="1.5"/>
+              <rect x="3" y="11" width="6" height="6" rx="1" stroke="var(--color-accent-cyan)" stroke-width="1.5"/>
+              <rect x="11" y="11" width="6" height="6" rx="1" stroke="var(--color-accent-cyan)" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <h3 class="feature-card__title">工具生态</h3>
+          <p class="feature-card__desc">Homebrew 管理、开发环境配置、CLI 工具链集成，开发者的瑞士军刀</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TERMINAL DEMO
+       ============================================================ -->
+  <section class="terminal-demo" id="demo">
+    <div class="terminal-demo__glow"></div>
+
+    <div class="container">
+      <div class="terminal-demo__header">
+        <p class="terminal-demo__overline">Live Demo</p>
+        <h2 class="terminal-demo__title">像对话一样管理你的 Mac</h2>
+      </div>
+
+      <div class="terminal-window">
+        <div class="terminal-window__titlebar">
+          <span class="terminal-window__dot terminal-window__dot--red"></span>
+          <span class="terminal-window__dot terminal-window__dot--yellow"></span>
+          <span class="terminal-window__dot terminal-window__dot--green"></span>
+          <span class="terminal-window__title-text">zsh — magent</span>
+        </div>
+
+        <div class="terminal-window__body" id="terminalBody">
+          <!-- First command -->
+          <div class="terminal-window__line"><span class="t-prompt">$</span> <span class="t-command">magent "检查系统健康状况"</span></div>
+          <div class="terminal-window__line"><span class="t-scanning">▸</span> <span class="t-dim">正在扫描系统...</span></div>
+          <div class="terminal-window__line"><span class="t-success">✓</span> <span class="t-dim">CPU 使用率:</span> <span class="t-highlight">23%</span> <span class="t-dim">— 正常</span></div>
+          <div class="terminal-window__line"><span class="t-warning">⚠</span> <span class="t-dim">内存:</span> <span class="t-highlight">87%</span> <span class="t-dim">— 建议清理缓存</span></div>
+          <div class="terminal-window__line"><span class="t-success">✓</span> <span class="t-dim">磁盘:</span> <span class="t-highlight">142GB/512GB</span> <span class="t-dim">可用 — 正常</span></div>
+          <div class="terminal-window__line"><span class="t-warning">⚠</span> <span class="t-highlight">3</span> <span class="t-dim">个登录项可优化启动速度</span></div>
+          <div class="terminal-window__line"></div>
+          <div class="terminal-window__line"><span class="t-suggestion">→</span> <span class="t-dim">建议: 运行</span> <span class="t-command">`magent optimize --memory`</span> <span class="t-dim">释放 2.4GB 内存</span></div>
+
+          <hr class="terminal-window__divider">
+
+          <!-- Second command -->
+          <div class="terminal-window__line"><span class="t-prompt">$</span> <span class="t-command">magent "清理内存并优化启动项"</span></div>
+          <div class="terminal-window__line"><span class="t-rocket">⚡</span> <span class="t-dim">正在执行优化...</span></div>
+          <div class="terminal-window__line"><span class="t-success">✓</span> <span class="t-dim">已释放</span> <span class="t-highlight">2.4GB</span> <span class="t-dim">内存</span></div>
+          <div class="terminal-window__line"><span class="t-success">✓</span> <span class="t-dim">已禁用</span> <span class="t-highlight">2</span> <span class="t-dim">个非必要启动项</span></div>
+          <div class="terminal-window__line"><span class="t-success">✓</span> <span class="t-dim">启动速度预计提升</span> <span class="t-highlight">34%</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       QUICK START
+       ============================================================ -->
+  <section class="quick-start" id="quick-start">
+    <div class="container container--tight">
+      <div class="quick-start__header">
+        <h2 class="quick-start__title">三步开始使用</h2>
+      </div>
+
+      <div class="quick-start__steps">
+        <!-- Step 1 -->
+        <div class="step">
+          <div class="step__number">1</div>
+          <div class="step__content">
+            <p class="step__label">安装</p>
+            <div class="step__command">
+              <span class="step__command-text">brew install magent</span>
+              <button class="step__copy" aria-label="复制命令" data-copy="brew install magent">
+                <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M3 11V3.5C3 2.67 3.67 2 4.5 2H11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step">
+          <div class="step__number">2</div>
+          <div class="step__content">
+            <p class="step__label">配置</p>
+            <div class="step__command">
+              <span class="step__command-text">magent init</span>
+              <button class="step__copy" aria-label="复制命令" data-copy="magent init">
+                <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M3 11V3.5C3 2.67 3.67 2 4.5 2H11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step">
+          <div class="step__number">3</div>
+          <div class="step__content">
+            <p class="step__label">开始</p>
+            <div class="step__command">
+              <span class="step__command-text">magent "你的问题"</span>
+              <button class="step__copy" aria-label="复制命令" data-copy='magent "你的问题"'>
+                <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M3 11V3.5C3 2.67 3.67 2 4.5 2H11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-start__cta">
+        <a href="#" class="quick-start__cta-link">
+          查看完整文档
+          <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <a href="#" class="footer__logo">
+            <svg class="footer__logo-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="28" height="28" rx="7" fill="var(--color-accent-cyan-muted)"/>
+              <path d="M8 8L14 14L8 20" stroke="var(--color-accent-cyan)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="14" y1="20" x2="20" y2="20" stroke="var(--color-accent-cyan)" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <span class="footer__logo-text">macOS Agent</span>
+          </a>
+          <span class="footer__copyright">&copy; 2025 macOS Agent. All rights reserved.</span>
+        </div>
+
+        <div class="footer__links-group">
+          <div class="footer__links-col">
+            <span class="footer__links-heading">产品</span>
+            <a href="#features" class="footer__link">功能</a>
+            <a href="#demo" class="footer__link">演示</a>
+            <a href="#" class="footer__link">定价</a>
+            <a href="#" class="footer__link">更新日志</a>
+          </div>
+          <div class="footer__links-col">
+            <span class="footer__links-heading">资源</span>
+            <a href="#" class="footer__link">文档</a>
+            <a href="#" class="footer__link">API 参考</a>
+            <a href="#" class="footer__link">社区</a>
+            <a href="#" class="footer__link">博客</a>
+          </div>
+          <div class="footer__links-col">
+            <span class="footer__links-heading">项目</span>
+            <a href="#" class="footer__link">GitHub</a>
+            <a href="#" class="footer__link">贡献指南</a>
+            <a href="#" class="footer__link">许可证</a>
+          </div>
+        </div>
+
+        <div class="footer__social">
+          <a href="#" class="footer__social-link" aria-label="GitHub">
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 0C4.477 0 0 4.477 0 10c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0110 4.836a9.59 9.59 0 012.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C17.138 18.163 20 14.418 20 10c0-5.523-4.477-10-10-10z"/>
+            </svg>
+          </a>
+          <a href="#" class="footer__social-link" aria-label="Twitter">
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <div class="footer__compatibility">
+          <span>macOS 13+</span>
+          <span class="footer__compatibility-dot"></span>
+          <span>Apple Silicon</span>
+          <span class="footer__compatibility-dot"></span>
+          <span>Intel</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       JAVASCRIPT
+       ============================================================ -->
+  <script>
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    menuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('is-open');
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('.nav__link, .nav__cta').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.remove('is-open');
+      });
+    });
+
+    // Copy to clipboard
+    document.querySelectorAll('.step__copy').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const command = btn.getAttribute('data-copy');
+        navigator.clipboard.writeText(command).then(() => {
+          const originalHTML = btn.innerHTML;
+          btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 8L6.5 11.5L13 4.5" stroke="var(--color-code-green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          setTimeout(() => {
+            btn.innerHTML = originalHTML;
+          }, 2000);
+        });
+      });
+    });
+
+    // Terminal typing animation
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const terminalBody = document.getElementById('terminalBody');
+    const lines = terminalBody.querySelectorAll('.terminal-window__line, .terminal-window__divider');
+
+    // Initial state: hide all lines (unless reduced motion)
+    if (!prefersReducedMotion) {
+      lines.forEach(line => {
+        line.style.opacity = '0';
+        line.style.transform = 'translateY(4px)';
+        line.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+      });
+    }
+
+    let typingStarted = false;
+
+    function startTypingAnimation() {
+      if (typingStarted) return;
+      typingStarted = true;
+
+      if (prefersReducedMotion) {
+        // Show all lines immediately
+        lines.forEach(line => {
+          line.style.opacity = '1';
+          line.style.transform = 'translateY(0)';
+        });
+        return;
+      }
+
+      lines.forEach((line, index) => {
+        setTimeout(() => {
+          line.style.opacity = '1';
+          line.style.transform = 'translateY(0)';
+        }, index * 120);
+      });
+    }
+
+    // Use IntersectionObserver to trigger animation when terminal is visible
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          startTypingAnimation();
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    observer.observe(terminalBody);
+  </script>
+</body>
+</html>

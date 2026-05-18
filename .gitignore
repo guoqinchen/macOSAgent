@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# WorkBuddy
+.workbuddy/
+.codebuddy/
+
+# Rust
+target/
+Cargo.lock
+
+# IDE
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs
+*.log

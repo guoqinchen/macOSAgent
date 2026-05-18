@@ -1,0 +1,294 @@
+classDiagram
+    direction TB
+
+    class Agent {
+        -config: AppConfig
+        -llm: Box~dyn LlmClient~
+        -registry: ModuleRegistry
+        -history: HistoryLog
+        +new(config: AppConfig) Agent
+        +run(query: String, opts: &CliOptions) Result~AgentOutput~
+        -build_system_prompt() String
+        -call_llm(messages: Vec~Message~) Result~LlmResponse~
+        -route_tool_call(call: ToolCall) Result~ToolOutput~
+        -confirm_if_dangerous(tool: &dyn Tool, args: &Value) Result~bool~
+    }
+
+    class AppConfig {
+        +llm_provider: LlmProvider
+        +openai_api_key: Option~String~
+        +openai_model: String
+        +anthropic_api_key: Option~String~
+        +anthropic_model: String
+        +default_format: OutputFormat
+        +load() Result~AppConfig~
+        +save(&self) Result~()~
+        +config_dir() PathBuf
+        +config_path() PathBuf
+    }
+
+    class LlmProvider {
+        <<enum>>
+        OpenAI
+        Claude
+    }
+
+    class OutputFormat {
+        <<enum>>
+        Friendly
+        Json
+    }
+
+    class LlmClient {
+        <<trait>>
+        +name() &str
+        +chat(messages: Vec~Message~, tools: Vec~ToolSchema~) Future~Result~LlmResponse~~
+    }
+
+    class OpenAIClient {
+        -api_key: String
+        -model: String
+        -client: reqwest::Client
+        +name() &str
+        +chat(messages, tools) Result~LlmResponse~
+    }
+
+    class ClaudeClient {
+        -api_key: String
+        -model: String
+        -client: reqwest::Client
+        +name() &str
+        +chat(messages, tools) Result~LlmResponse~
+    }
+
+    class Message {
+        +role: MessageRole
+        +content: String
+        +tool_calls: Option~Vec~ToolCall~~
+        +tool_call_id: Option~String~
+    }
+
+    class MessageRole {
+        <<enum>>
+        System
+        User
+        Assistant
+        Tool
+    }
+
+    class LlmResponse {
+        +message: Message
+        +finish_reason: FinishReason
+        +usage: TokenUsage
+    }
+
+    class ToolCall {
+        +id: String
+        +name: String
+        +arguments: Value
+    }
+
+    class ToolResult {
+        +tool_call_id: String
+        +output: String
+        +is_error: bool
+    }
+
+    class ToolSchema {
+        +name: String
+        +description: String
+        +parameters: Value
+    }
+
+    class Module {
+        <<trait>>
+        +name() &str
+        +description() &str
+        +tools() Vec~&dyn Tool~~
+    }
+
+    class ModuleRegistry {
+        -modules: HashMap~String, Box~dyn Module~~
+        -tool_index: HashMap~String, &dyn Tool~
+        +register(module: Box~dyn Module~)
+        +find_tool(name: &str) Option~&dyn Tool~
+        +all_tool_schemas() Vec~ToolSchema~
+        +all_modules() Vec~&dyn Module~
+    }
+
+    class SystemUsageModule {
+        -app_manager: AppManagerTool
+        -file_ops: FileOpsTool
+        +name() &str
+        +description() &str
+        +tools() Vec~&dyn Tool~
+    }
+
+    class SystemMgmtModule {
+        -process: ProcessTool
+        -permissions: PermissionsTool
+        +name() &str
+        +description() &str
+        +tools() Vec~&dyn Tool~
+    }
+
+    class TroubleshootModule {
+        -log_analyzer: LogAnalyzerTool
+        -diagnostics: DiagnosticsTool
+        -repair: RepairTool
+        +name() &str
+        +description() &str
+        +tools() Vec~&dyn Tool~
+    }
+
+    class Tool {
+        <<trait>>
+        +name() &str
+        +description() &str
+        +parameters_schema() Value
+        +is_dangerous() bool
+        +execute(args: &Value) Result~ToolOutput~
+    }
+
+    class AppManagerTool {
+        +name() &str
+        +description() &str
+        +parameters_schema() Value
+        +is_dangerous() bool
+        +execute(args: &Value) Result~ToolOutput~
+        -list_apps() Result~Vec~AppInfo~~
+        -search_app(query: &str) Result~Vec~AppInfo~~
+        -install_app(name: &str) Result~ToolOutput~
+        -uninstall_app(name: &str) Result~ToolOutput~
+    }
+
+    class FileOpsTool {
+        +name() &str
+        +description() &str
+        +parameters_schema() Value
+        +is_dangerous() bool
+        +execute(args: &Value) Result~ToolOutput~
+        -browse(path: &str) Result~DirListing~
+        -search(pattern: &str, dir: &str) Result~Vec~PathBuf~~
+        -move_file(src: &str, dst: &str) Result~ToolOutput~
+        -delete_file(path: &str) Result~ToolOutput~
+        -trash_file(path: &str) Result~ToolOutput~
+    }
+
+    class ProcessTool {
+        +name() &str
+        +description() &str
+        +parameters_schema() Value
+        +is_dangerous() bool
+        +execute(args: &Value) Result~ToolOutput~
+        -list_processes() Result~Vec~ProcessInfo~~
+        -kill_process(pid: u32) Result~ToolOutput~
+        -get_usage(pid: u32) Result~ResourceUsage~
+    }
+
+    class PermissionsTool {
+        +name() &str
+        +description() &str
+        +parameters_schema() Value
+        +is_dangerous() bool
+        +execute(args: &Value) Result~ToolOutput~
+        -check_permission(perm: PermissionType) Result~PermissionStatus~
+        -request_permission(perm: PermissionType) Result~ToolOutput~
+    }
+
+    class LogAnalyzerTool {
+        +name() &str
+        +description() &str
+        +parameters_schema() Value
+        +is_dangerous() bool
+        +execute(args: &Value) Result~ToolOutput~
+        -fetch_logs(predicate: &str, last: Duration) Result~String~
+        -classify_errors(raw: &str) Result~Vec~LogEntry~~
+    }
+
+    class DiagnosticsTool {
+        +name() &str
+        +description() &str
+        +parameters_schema() Value
+        +is_dangerous() bool
+        +execute(args: &Value) Result~ToolOutput~
+        -collect_system_state() Result~SystemState~
+    }
+
+    class RepairTool {
+        +name() &str
+        +description() &str
+        +parameters_schema() Value
+        +is_dangerous() bool
+        +execute(args: &Value) Result~ToolOutput~
+    }
+
+    class ToolOutput {
+        +content: String
+        +is_error: bool
+        +metadata: Option~Value~
+    }
+
+    class HistoryLog {
+        -path: PathBuf
+        +new() HistoryLog
+        +append(entry: HistoryEntry) Result~()~
+        +query(filter: HistoryFilter) Result~Vec~HistoryEntry~~
+        +recent(n: usize) Result~Vec~HistoryEntry~~
+    }
+
+    class HistoryEntry {
+        +timestamp: DateTime~Utc~
+        +query: String
+        +tool_name: String
+        +tool_args: Value
+        +result: String
+        +confirmed: bool
+    }
+
+    class ShellExecutor {
+        +execute(cmd: &str, args: &[&str]) Result~CmdOutput~
+        +execute_with_input(cmd: &str, args: &[&str], input: &str) Result~CmdOutput~
+    }
+
+    class AppleScriptExecutor {
+        +execute(script: &str) Result~String~
+    }
+
+    class CliOptions {
+        +json: bool
+        +yes: bool
+        +limit: Option~usize~
+    }
+
+    Agent --> AppConfig : holds
+    Agent --> LlmClient : uses
+    Agent --> ModuleRegistry : uses
+    Agent --> HistoryLog : uses
+    Agent --> CliOptions : reads
+    AppConfig --> LlmProvider
+    AppConfig --> OutputFormat
+    LlmClient <|.. OpenAIClient : implements
+    LlmClient <|.. ClaudeClient : implements
+    Module <|.. SystemUsageModule : implements
+    Module <|.. SystemMgmtModule : implements
+    Module <|.. TroubleshootModule : implements
+    SystemUsageModule --> AppManagerTool
+    SystemUsageModule --> FileOpsTool
+    SystemMgmtModule --> ProcessTool
+    SystemMgmtModule --> PermissionsTool
+    TroubleshootModule --> LogAnalyzerTool
+    TroubleshootModule --> DiagnosticsTool
+    TroubleshootModule --> RepairTool
+    Tool <|.. AppManagerTool : implements
+    Tool <|.. FileOpsTool : implements
+    Tool <|.. ProcessTool : implements
+    Tool <|.. PermissionsTool : implements
+    Tool <|.. LogAnalyzerTool : implements
+    Tool <|.. DiagnosticsTool : implements
+    Tool <|.. RepairTool : implements
+    ModuleRegistry --> Module : registers
+    LlmResponse --> Message
+    Message --> MessageRole
+    Message --> ToolCall
+    ToolResult --> ToolOutput
