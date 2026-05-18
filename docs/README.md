@@ -4,6 +4,7 @@ This directory contains architecture and technical documentation for the magent 
 
 ## Quick Start
 
+- [Deployment Guide](../DEPLOYMENT.md) - **必读** — 完整的部署、安装和配置指南（中文）
 - [Getting Started](getting-started.md) - Installation and basic usage
 - [Architecture](architecture.md) - System architecture overview
 - [Index](index.md) - Full documentation index
