@@ -1,0 +1,66 @@
+{
+  "team_name": "doc-reorg",
+  "description": "文档重组团队 - 重构项目文档结构",
+  "created": "2026-05-18",
+  "members": [
+    {
+      "name": "leader",
+      "role": "team-lead",
+      "status": "active"
+    },
+    {
+      "name": "worker-1",
+      "role": "document-analyst",
+      "status": "pending"
+    },
+    {
+      "name": "worker-2",
+      "role": "document-refactorer",
+      "status": "pending"
+    },
+    {
+      "name": "worker-3",
+      "role": "docs-refactorer",
+      "status": "pending"
+    },
+    {
+      "name": "verifier",
+      "role": "quality-verifier",
+      "status": "pending"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "1",
+      "subject": "分析文档现状并生成文档地图",
+      "status": "pending",
+      "owner": "worker-1"
+    },
+    {
+      "id": "2",
+      "subject": "重构根目录文档",
+      "status": "pending",
+      "owner": "worker-2"
+    },
+    {
+      "id": "3",
+      "subject": "重构docs/目录结构",
+      "status": "pending",
+      "owner": "worker-3"
+    },
+    {
+      "id": "4",
+      "subject": "整合CODE_WIKI.md到docs/code/",
+      "status": "pending",
+      "owner": "worker-2",
+      "blockedBy": ["1"]
+    },
+    {
+      "id": "5",
+      "subject": "验证文档重组质量",
+      "status": "pending",
+      "owner": "verifier",
+      "blockedBy": ["2", "3", "4"]
+    }
+  ]
+}

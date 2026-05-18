@@ -1,6 +1,5 @@
 # magent — AI-Powered macOS System Management CLI
 
-<!-- badges -->
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-1.75+-orange.svg)](https://www.rust-lang.org)
 
@@ -80,10 +79,14 @@ magent "检查磁盘空间" --json
 
 ```
 macOSAgent/
+├── README.md              # 本文件 - 项目概览
 ├── DESIGN.md              # 设计系统文档
 ├── PRD.md                 # 产品需求文档
-├── docs/                  # 架构文档
-│   ├── README.md
+├── AGENTS.md              # AI 助手指南
+├── docs/                  # 开发文档
+│   ├── README.md          # 开发者文档入口
+│   ├── code/              # 代码文档
+│   │   └── index.md       # 完整代码 Wiki
 │   ├── system_design.md   # 系统架构设计
 │   ├── class-diagram.mermaid
 │   └── sequence-diagram.mermaid
@@ -115,6 +118,8 @@ macOSAgent/
 
 ## 📚 文档
 
+- [开发者文档](docs/README.md) — 文档索引和快速导航
+- [代码文档](docs/code/index.md) — 完整代码结构、模块详解、API 参考
 - [设计系统](DESIGN.md) — 视觉规范、调色板、组件样式
 - [产品需求](PRD.md) — 功能需求、迭代计划、竞品对比
 - [系统架构](docs/system_design.md) — 架构设计、模块设计、技术方案

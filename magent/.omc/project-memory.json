@@ -1,0 +1,110 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1779114369932,
+  "projectRoot": "/Users/gq/macOS Agent/magent",
+  "techStack": {
+    "languages": [
+      {
+        "name": "Rust",
+        "version": "1.75",
+        "confidence": "high",
+        "markers": [
+          "Cargo.toml"
+        ]
+      }
+    ],
+    "frameworks": [],
+    "packageManager": "cargo",
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": "cargo build",
+    "testCommand": "cargo test",
+    "lintCommand": "cargo clippy",
+    "devCommand": "cargo run",
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "src",
+      "tests"
+    ],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 7,
+      "lastAccessed": 1779114369922,
+      "keyFiles": [
+        "cli.rs",
+        "config.rs",
+        "doctor.rs",
+        "history.rs",
+        "lib.rs"
+      ]
+    },
+    "target": {
+      "path": "target",
+      "purpose": null,
+      "fileCount": 2,
+      "lastAccessed": 1779114369922,
+      "keyFiles": [
+        "CACHEDIR.TAG"
+      ]
+    },
+    "tests": {
+      "path": "tests",
+      "purpose": "Test files",
+      "fileCount": 14,
+      "lastAccessed": 1779114369923,
+      "keyFiles": [
+        "AGENTS.md",
+        "test_agent.rs",
+        "test_agent_integration.rs",
+        "test_cli.rs",
+        "test_config.rs"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "tests/test_modules_registry.rs",
+      "accessCount": 3,
+      "lastAccessed": 1779114440690,
+      "type": "file"
+    },
+    {
+      "path": "src/modules/security/file_vault.rs",
+      "accessCount": 3,
+      "lastAccessed": 1779114453990,
+      "type": "file"
+    },
+    {
+      "path": "src/modules/security/mod.rs",
+      "accessCount": 2,
+      "lastAccessed": 1779114424352,
+      "type": "file"
+    },
+    {
+      "path": "src/modules/security/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779114429460,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

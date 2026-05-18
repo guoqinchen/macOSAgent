@@ -1,30 +1,21 @@
-# 文档目录
+# Documentation
 
-本目录包含 magent 项目的架构和技术文档。
+This directory contains architecture and technical documentation for the magent project.
 
-## 文档列表
+## Quick Start
 
-| 文档 | 说明 |
-|------|------|
-| [system_design.md](system_design.md) | 系统架构设计文档，包含架构模式、模块设计、数据结构、技术方案等 |
-| [class-diagram.mermaid](class-diagram.mermaid) | 核心类图（Mermaid 格式） |
-| [sequence-diagram.mermaid](sequence-diagram.mermaid) | 核心时序图（Mermaid 格式） |
+- [Getting Started](getting-started.md) - Installation and basic usage
+- [Architecture](architecture.md) - System architecture overview
+- [Index](index.md) - Full documentation index
 
-## 相关文档
+## Technical Documents
 
-| 文档 | 位置 | 说明 |
-|------|------|------|
-| 设计系统 | `../DESIGN.md` | 视觉规范、调色板、组件样式、布局系统 |
-| 产品需求 | `../PRD.md` | 功能需求、迭代计划、竞品对比 |
-| 落地页原型 | `../index.html` | 可视化原型页面 |
-| 源代码 | `../magent/src/` | Rust 源代码 |
+- [System Design](system_design.md) - Detailed system architecture
+- [Class Diagram](class-diagram.mermaid) - Core class relationships
+- [Sequence Diagram](sequence-diagram.mermaid) - Interaction flows
 
-## 架构概览
+## Related Documentation
 
-```
-magent 采用 Agent Loop 架构：
-
-用户输入 → LLM 意图理解 → 工具选择 → 执行 → 格式化输出
-```
-
-详见 [system_design.md](system_design.md) 第一章。
+- [Design System](../DESIGN.md) - Visual specifications
+- [Product Requirements](../PRD.md) - Feature requirements
+- [Source Code](../magent/src/) - Rust implementation

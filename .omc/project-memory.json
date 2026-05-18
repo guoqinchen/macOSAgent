@@ -1,0 +1,263 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1779110999058,
+  "projectRoot": "/Users/gq/macOS Agent",
+  "techStack": {
+    "languages": [],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "docs",
+      "examples",
+      "scripts"
+    ],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "docs": {
+      "path": "docs",
+      "purpose": "Documentation",
+      "fileCount": 4,
+      "lastAccessed": 1779110999046,
+      "keyFiles": [
+        "README.md",
+        "class-diagram.mermaid",
+        "sequence-diagram.mermaid",
+        "system_design.md"
+      ]
+    },
+    "examples": {
+      "path": "examples",
+      "purpose": "Example code",
+      "fileCount": 2,
+      "lastAccessed": 1779110999047,
+      "keyFiles": [
+        "basic-usage.sh",
+        "config.toml"
+      ]
+    },
+    "magent": {
+      "path": "magent",
+      "purpose": null,
+      "fileCount": 4,
+      "lastAccessed": 1779110999047,
+      "keyFiles": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "README.md"
+      ]
+    },
+    "scripts": {
+      "path": "scripts",
+      "purpose": "Build/utility scripts",
+      "fileCount": 1,
+      "lastAccessed": 1779110999047,
+      "keyFiles": [
+        "install.sh"
+      ]
+    },
+    "magent/src": {
+      "path": "magent/src",
+      "purpose": "Source code",
+      "fileCount": 7,
+      "lastAccessed": 1779110999048,
+      "keyFiles": [
+        "cli.rs",
+        "config.rs",
+        "doctor.rs"
+      ]
+    },
+    "magent/tests": {
+      "path": "magent/tests",
+      "purpose": "Test files",
+      "fileCount": 13,
+      "lastAccessed": 1779110999048,
+      "keyFiles": [
+        "test_agent.rs",
+        "test_agent_integration.rs",
+        "test_cli.rs"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "AGENTS.md",
+      "accessCount": 3,
+      "lastAccessed": 1779111409213,
+      "type": "file"
+    },
+    {
+      "path": "PRD.md",
+      "accessCount": 2,
+      "lastAccessed": 1779113451419,
+      "type": "file"
+    },
+    {
+      "path": "README.md",
+      "accessCount": 2,
+      "lastAccessed": 1779113451471,
+      "type": "file"
+    },
+    {
+      "path": "DESIGN.md",
+      "accessCount": 2,
+      "lastAccessed": 1779113451528,
+      "type": "file"
+    },
+    {
+      "path": "magent/AGENTS.md",
+      "accessCount": 2,
+      "lastAccessed": 1779113468677,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/agent/mod.rs",
+      "accessCount": 2,
+      "lastAccessed": 1779113477422,
+      "type": "file"
+    },
+    {
+      "path": "docs/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111124978,
+      "type": "file"
+    },
+    {
+      "path": "examples/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111126118,
+      "type": "file"
+    },
+    {
+      "path": "scripts/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111127148,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/agent/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111152041,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/llm/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111154188,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/tools/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111155177,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/modules/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111157035,
+      "type": "file"
+    },
+    {
+      "path": "magent/tests/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111158603,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/modules/troubleshoot/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111174532,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/modules/system_mgmt/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111175860,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/modules/performance/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111176898,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/modules/system_usage/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111178685,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/modules/toolchain/AGENTS.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111179686,
+      "type": "file"
+    },
+    {
+      "path": "magent/Cargo.toml",
+      "accessCount": 1,
+      "lastAccessed": 1779111362253,
+      "type": "file"
+    },
+    {
+      "path": "magent/README.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111362362,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/lib.rs",
+      "accessCount": 1,
+      "lastAccessed": 1779111365750,
+      "type": "file"
+    },
+    {
+      "path": "CLAUDE.md",
+      "accessCount": 1,
+      "lastAccessed": 1779111396471,
+      "type": "file"
+    },
+    {
+      "path": ".claude/agents/macos-agent.md",
+      "accessCount": 1,
+      "lastAccessed": 1779113093588,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/main.rs",
+      "accessCount": 1,
+      "lastAccessed": 1779113468732,
+      "type": "file"
+    },
+    {
+      "path": "magent/src/modules/mod.rs",
+      "accessCount": 1,
+      "lastAccessed": 1779113477371,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}
