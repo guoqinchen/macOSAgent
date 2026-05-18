@@ -14,10 +14,7 @@ impl DiskAnalyzeTool {
 
     /// Get disk space overview
     fn disk_space(&self) -> Result<ToolOutput> {
-        let output = crate::tools::ShellExecutor::execute(
-            "df",
-            &["-h", "."],
-        )?;
+        let output = crate::tools::ShellExecutor::execute("df", &["-h", "."])?;
 
         if !output.success() {
             return Ok(ToolOutput::error(format!("df failed: {}", output.stderr)));
@@ -55,7 +52,10 @@ impl DiskAnalyzeTool {
             }
         }
 
-        Ok(ToolOutput::success_with_metadata(result, json!({ "disks": metadata })))
+        Ok(ToolOutput::success_with_metadata(
+            result,
+            json!({ "disks": metadata }),
+        ))
     }
 
     /// Find large files in a directory
@@ -64,7 +64,9 @@ impl DiskAnalyzeTool {
         let size_arg = format!("+{}M", min_size_mb);
         let output = crate::tools::ShellExecutor::execute(
             "find",
-            &[path, "-type", "f", "-size", &size_arg, "-exec", "ls", "-lh", "{}", ";"],
+            &[
+                path, "-type", "f", "-size", &size_arg, "-exec", "ls", "-lh", "{}", ";",
+            ],
         )?;
 
         if !output.success() {
@@ -93,22 +95,31 @@ impl DiskAnalyzeTool {
         // Sort by size
         files.sort_by(|a, b| {
             let parse_size = |s: &str| -> f64 {
-                let num: f64 = s.replace("G", "e9")
+                let num: f64 = s
+                    .replace("G", "e9")
                     .replace("M", "e6")
                     .replace("K", "e3")
-                    .parse().unwrap_or(0.0);
+                    .parse()
+                    .unwrap_or(0.0);
                 num
             };
-            parse_size(&b.0).partial_cmp(&parse_size(&a.0)).unwrap_or(std::cmp::Ordering::Equal)
+            parse_size(&b.0)
+                .partial_cmp(&parse_size(&a.0))
+                .unwrap_or(std::cmp::Ordering::Equal)
         });
 
-        let top_files: Vec<String> = files.iter().take(20)
+        let top_files: Vec<String> = files
+            .iter()
+            .take(20)
             .map(|(size, path)| format!("{}  {}", size, path))
             .collect();
 
         let result = format!(
             "在 {} 中找到 {} 个大于 {}MB 的文件:\n\n{}\n\n显示最大的 20 个文件",
-            path, lines.len(), min_size_mb, top_files.join("\n")
+            path,
+            lines.len(),
+            min_size_mb,
+            top_files.join("\n")
         );
 
         Ok(ToolOutput::success_with_metadata(
@@ -133,36 +144,46 @@ impl DiskAnalyzeTool {
 
         for (dir, desc) in cache_dirs {
             let expanded = shellexp::expand(dir).unwrap_or(dir.to_string());
-            let output = crate::tools::ShellExecutor::execute(
-                "du",
-                &["-sh", &expanded],
-            );
+            let output = crate::tools::ShellExecutor::execute("du", &["-sh", &expanded]);
 
             match output {
                 Ok(out) if out.success() => {
                     let size = out.stdout.trim().split('\t').next().unwrap_or("未知");
                     let size_bytes = Self::parse_size_to_bytes(size);
                     total_size += size_bytes;
-                    result.push_str(&format!("{} ({})\n  大小: {} | 路径: {}\n\n", desc, dir, size, expanded));
+                    result.push_str(&format!(
+                        "{} ({})\n  大小: {} | 路径: {}\n\n",
+                        desc, dir, size, expanded
+                    ));
                     metadata.push(json!({ "description": desc, "path": expanded, "size": size }));
                 }
                 _ => {
-                    result.push_str(&format!("{} ({})\n  状态: 目录不存在或无法访问\n\n", desc, dir));
+                    result.push_str(&format!(
+                        "{} ({})\n  状态: 目录不存在或无法访问\n\n",
+                        desc, dir
+                    ));
                 }
             }
         }
 
-        result.push_str(&format!("📊 总计约: {} (约 {:.1} GB)",
+        result.push_str(&format!(
+            "📊 总计约: {} (约 {:.1} GB)",
             Self::format_bytes(total_size),
             total_size as f64 / 1e9
         ));
 
-        Ok(ToolOutput::success_with_metadata(result, json!({ "caches": metadata, "total_bytes": total_size })))
+        Ok(ToolOutput::success_with_metadata(
+            result,
+            json!({ "caches": metadata, "total_bytes": total_size }),
+        ))
     }
 
     fn parse_size_to_bytes(size_str: &str) -> u64 {
         let size_str = size_str.trim();
-        let num_str: String = size_str.chars().filter(|c| c.is_numeric() || *c == '.').collect();
+        let num_str: String = size_str
+            .chars()
+            .filter(|c| c.is_numeric() || *c == '.')
+            .collect();
         let num: f64 = num_str.parse().unwrap_or(0.0);
 
         if size_str.ends_with("G") || size_str.ends_with("GB") {
@@ -226,23 +247,25 @@ impl Tool for DiskAnalyzeTool {
     }
 
     fn execute(&self, args: &serde_json::Value) -> Result<ToolOutput> {
-        let action = args.get("action")
+        let action = args
+            .get("action")
             .and_then(|v| v.as_str())
             .unwrap_or("space");
 
         match action {
             "space" => self.disk_space(),
             "large_files" => {
-                let path = args.get("path")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("~/");
-                let min_size = args.get("min_size_mb")
+                let path = args.get("path").and_then(|v| v.as_str()).unwrap_or("~/");
+                let min_size = args
+                    .get("min_size_mb")
                     .and_then(|v| v.as_u64())
                     .unwrap_or(100) as usize;
                 self.find_large_files(path, min_size)
             }
             "caches" => self.analyze_caches(),
-            _ => Ok(ToolOutput::error("无效操作，请使用 'space', 'large_files' 或 'caches'")),
+            _ => Ok(ToolOutput::error(
+                "无效操作，请使用 'space', 'large_files' 或 'caches'",
+            )),
         }
     }
 }
@@ -253,7 +276,9 @@ mod shellexp {
         if path == "~" {
             std::env::var("HOME").ok()
         } else if path.starts_with("~/") {
-            std::env::var("HOME").ok().map(|h| format!("{}/{}", h, &path[2..]))
+            std::env::var("HOME")
+                .ok()
+                .map(|h| format!("{}/{}", h, &path[2..]))
         } else {
             Some(path.to_string())
         }

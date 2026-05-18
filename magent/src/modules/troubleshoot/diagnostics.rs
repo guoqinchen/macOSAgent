@@ -53,7 +53,12 @@ impl DiagnosticsTool {
         // CPU usage (top 3 lines of top output)
         let cpu_output = ShellExecutor::execute_shell("top -l 1 -n 0 -s 0 | head -10")?;
         let cpu_usage = if cpu_output.success() {
-            cpu_output.stdout.lines().take(10).collect::<Vec<_>>().join("\n")
+            cpu_output
+                .stdout
+                .lines()
+                .take(10)
+                .collect::<Vec<_>>()
+                .join("\n")
         } else {
             "Unable to get CPU info".to_string()
         };
@@ -93,7 +98,15 @@ impl DiagnosticsTool {
         // Recent errors from log
         let log_output = ShellExecutor::execute(
             "log",
-            &["show", "--style", "compact", "--last", "1h", "--predicate", "messageType == 16"],
+            &[
+                "show",
+                "--style",
+                "compact",
+                "--last",
+                "1h",
+                "--predicate",
+                "messageType == 16",
+            ],
         )?;
         let recent_errors = if log_output.success() {
             let lines: Vec<&str> = log_output.stdout.lines().take(20).collect();
@@ -163,7 +176,8 @@ impl DiagnosticsTool {
         }
 
         // Check memory pressure
-        let mem_output = ShellExecutor::execute_shell("memory_pressure 2>/dev/null || vm_stat | head -5")?;
+        let mem_output =
+            ShellExecutor::execute_shell("memory_pressure 2>/dev/null || vm_stat | head -5")?;
         if mem_output.success() && mem_output.stdout.contains("Pages free") {
             // Parse vm_stat output for memory pressure
             issues.push(serde_json::json!({
@@ -199,9 +213,15 @@ impl DiagnosticsTool {
             }
         }
 
-        let status = if issues.iter().any(|i| i.get("severity").and_then(|s| s.as_str()) == Some("critical")) {
+        let status = if issues
+            .iter()
+            .any(|i| i.get("severity").and_then(|s| s.as_str()) == Some("critical"))
+        {
             "⚠️ 系统存在需要注意的问题"
-        } else if issues.iter().any(|i| i.get("severity").and_then(|s| s.as_str()) == Some("warning")) {
+        } else if issues
+            .iter()
+            .any(|i| i.get("severity").and_then(|s| s.as_str()) == Some("warning"))
+        {
             "🟡 系统基本正常，有轻微问题"
         } else {
             "✅ 系统状况良好"

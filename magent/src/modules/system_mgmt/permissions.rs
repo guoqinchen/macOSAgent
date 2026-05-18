@@ -98,15 +98,9 @@ impl PermissionsTool {
             }
             PermissionType::FullDiskAccess => {
                 // Check Full Disk Access by trying to read a protected directory
-                let check = ShellExecutor::execute(
-                    "ls",
-                    &["/Library/Application Support/com.apple.TCC"],
-                )?;
-                let status = if check.success() {
-                    "granted"
-                } else {
-                    "denied"
-                };
+                let check =
+                    ShellExecutor::execute("ls", &["/Library/Application Support/com.apple.TCC"])?;
+                let status = if check.success() { "granted" } else { "denied" };
                 let status_label = if status == "granted" {
                     "✅ 已授权"
                 } else {
@@ -128,7 +122,11 @@ impl PermissionsTool {
             PermissionType::Automation => {
                 let script = "tell application \"Finder\" to get name of every window";
                 let output = AppleScriptExecutor::execute(script)?;
-                let status = if output.success() { "granted" } else { "denied" };
+                let status = if output.success() {
+                    "granted"
+                } else {
+                    "denied"
+                };
                 let status_label = if status == "granted" {
                     "✅ 已授权"
                 } else {
@@ -153,16 +151,14 @@ impl PermissionsTool {
                     }),
                 ))
             }
-            PermissionType::DeveloperTools => {
-                Ok(ToolOutput::success_with_metadata(
-                    format!("{} 权限: 无法自动检测", perm.display_name()),
-                    serde_json::json!({
-                        "permission": perm.display_name(),
-                        "status": "unknown",
-                        "hint": "在 系统偏好设置 > 隐私与安全性 > 开发者工具 中手动检查"
-                    }),
-                ))
-            }
+            PermissionType::DeveloperTools => Ok(ToolOutput::success_with_metadata(
+                format!("{} 权限: 无法自动检测", perm.display_name()),
+                serde_json::json!({
+                    "permission": perm.display_name(),
+                    "status": "unknown",
+                    "hint": "在 系统偏好设置 > 隐私与安全性 > 开发者工具 中手动检查"
+                }),
+            )),
         }
     }
 
@@ -190,7 +186,10 @@ impl PermissionsTool {
             )))
         } else {
             // Fallback: just open System Preferences
-            let fallback = ShellExecutor::execute("open", &["x-apple.systempreferences:com.apple.preference.security"])?;
+            let fallback = ShellExecutor::execute(
+                "open",
+                &["x-apple.systempreferences:com.apple.preference.security"],
+            )?;
             if fallback.success() {
                 Ok(ToolOutput::success(format!(
                     "已打开系统偏好设置 → 隐私与安全性，请手动找到 {} 并授权 magent",

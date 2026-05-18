@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.0] - 2026-05-18
 
 ### Added
+
+- **模块 E（安全防护）**：新增 `privacy_audit`、`firewall`、`security_events`、`file_vault` 四个工具
+  - `privacy_audit`：隐私审计，检查应用隐私权限
+  - `firewall`：防火墙状态检查
+  - `security_events`：安全事件查看（登录、sudo、失败登录）
+  - `file_vault`：文件保险箱，对文件/文件夹加密压缩
 - **模块 D（性能优化）**：新增 `mem_clean`、`disk_analyze`、`startup` 三个工具
   - `mem_clean`：释放内存缓存，列出内存占用最大的进程
   - `disk_analyze`：分析磁盘使用情况，列出大文件和缓存目录
@@ -20,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **历史记录增强**：新增 `query_by_tool`、`export_json`、`clear`、`stats` 命令
 
 ### Changed
+
 - Agent Loop 架构优化，工具调度更高效
 - 错误处理更友好，中文提示更清晰
 
@@ -28,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2026-05-17
 
 ### Added
+
 - **初始版本发布**
 - **核心架构**：Agent Loop 架构，LLM 意图理解 + 工具执行
 - **LLM 双后端**：OpenAI Function Calling + Claude Tool Use
@@ -49,7 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Planned
-- 模块 E（安全防护）：隐私审计、防火墙状态、安全事件
+
 - Homebrew Formula 提交到 core/tap
 - 插件机制
 - 本地模型支持（Ollama）

@@ -1,6 +1,7 @@
 //! Modules module — Module trait, ModuleRegistry, and business module implementations
 
 pub mod performance;
+pub mod security;
 pub mod system_mgmt;
 pub mod system_usage;
 pub mod toolchain;
@@ -45,6 +46,7 @@ impl ModuleRegistry {
         registry.register(Box::new(system_mgmt::SystemMgmtModule::new()));
         registry.register(Box::new(troubleshoot::TroubleshootModule::new()));
         registry.register(Box::new(performance::PerformanceModule::new()));
+        registry.register(Box::new(security::SecurityModule::new()));
         registry.register(Box::new(toolchain::ToolchainModule::new()));
         registry
     }

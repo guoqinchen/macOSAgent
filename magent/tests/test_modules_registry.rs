@@ -6,15 +6,16 @@ use magent::modules::ModuleRegistry;
 fn test_module_registry_new_with_defaults() {
     let registry = ModuleRegistry::new_with_defaults();
 
-    // Should have 5 modules: system_usage, system_mgmt, troubleshoot, performance, toolchain
+    // Should have 6 modules: system_usage, system_mgmt, troubleshoot, performance, security, toolchain
     let modules = registry.all_modules();
-    assert_eq!(modules.len(), 5);
+    assert_eq!(modules.len(), 6);
 
     let module_names: Vec<&str> = modules.iter().map(|m| m.name()).collect();
     assert!(module_names.contains(&"system_usage"));
     assert!(module_names.contains(&"system_mgmt"));
     assert!(module_names.contains(&"troubleshoot"));
     assert!(module_names.contains(&"performance"));
+    assert!(module_names.contains(&"security"));
     assert!(module_names.contains(&"toolchain"));
 }
 
@@ -22,10 +23,10 @@ fn test_module_registry_new_with_defaults() {
 fn test_module_registry_default_tools_registered() {
     let registry = ModuleRegistry::new_with_defaults();
 
-    // Should have 13 tools total:
-    // 2 (system_usage) + 2 (system_mgmt) + 3 (troubleshoot) + 3 (performance) + 3 (toolchain)
+    // Should have 17 tools total:
+    // 2 (system_usage) + 2 (system_mgmt) + 3 (troubleshoot) + 3 (performance) + 4 (security) + 3 (toolchain)
     let schemas = registry.all_tool_schemas();
-    assert_eq!(schemas.len(), 13);
+    assert_eq!(schemas.len(), 17);
 
     let tool_names: Vec<&str> = schemas.iter().map(|s| s.name.as_str()).collect();
     // system_usage
@@ -42,6 +43,11 @@ fn test_module_registry_default_tools_registered() {
     assert!(tool_names.contains(&"mem_clean"));
     assert!(tool_names.contains(&"disk_analyze"));
     assert!(tool_names.contains(&"startup"));
+    // security
+    assert!(tool_names.contains(&"privacy_audit"));
+    assert!(tool_names.contains(&"firewall"));
+    assert!(tool_names.contains(&"security_events"));
+    assert!(tool_names.contains(&"file_vault"));
     // toolchain
     assert!(tool_names.contains(&"brew"));
     assert!(tool_names.contains(&"dev_env"));
@@ -96,9 +102,15 @@ fn test_module_registry_tool_schemas_structure() {
         // Every tool should have a name
         assert!(!schema.name.is_empty(), "Tool name should not be empty");
         // Every tool should have a description
-        assert!(!schema.description.is_empty(), "Tool description should not be empty");
+        assert!(
+            !schema.description.is_empty(),
+            "Tool description should not be empty"
+        );
         // Every tool should have a valid JSON Schema for parameters
-        assert!(schema.parameters.is_object(), "Tool parameters should be a JSON object");
+        assert!(
+            schema.parameters.is_object(),
+            "Tool parameters should be a JSON object"
+        );
         // Parameters should have a "type" field set to "object"
         assert_eq!(
             schema.parameters.get("type").and_then(|v| v.as_str()),
@@ -113,7 +125,7 @@ fn test_module_registry_tool_schemas_structure() {
 fn test_module_registry_default_trait() {
     let registry = ModuleRegistry::default();
     let modules = registry.all_modules();
-    assert_eq!(modules.len(), 5);
+    assert_eq!(modules.len(), 6);
 }
 
 #[test]

@@ -51,15 +51,27 @@ impl DevEnvTool {
     /// List installed development tools
     fn list_tools(&self) -> Result<ToolOutput> {
         let tools = vec![
-            "Node.js", "npm", "Python", "pip", "Go", "Rust", "Cargo",
-            "Ruby", "Java", "Git", "Docker", "kubectl", "Terraform", "Ansible",
+            "Node.js",
+            "npm",
+            "Python",
+            "pip",
+            "Go",
+            "Rust",
+            "Cargo",
+            "Ruby",
+            "Java",
+            "Git",
+            "Docker",
+            "kubectl",
+            "Terraform",
+            "Ansible",
         ];
 
         let mut result = String::from("🔧 开发工具状态:\n\n");
         let mut status = Vec::new();
 
         for tool in &tools {
-            let (cmd, flag, name) = match *tool {
+            let (cmd, flag, _name) = match *tool {
                 "Node.js" => ("node", "--version", "node"),
                 "npm" => ("npm", "--version", "npm"),
                 "Python" => ("python3", "--version", "python3"),
@@ -80,7 +92,13 @@ impl DevEnvTool {
             let output = crate::tools::ShellExecutor::execute(cmd, &[flag])?;
             let installed = output.success() && !output.stdout.trim().is_empty();
             let version = if installed {
-                output.stdout.lines().next().unwrap_or("Unknown").trim().to_string()
+                output
+                    .stdout
+                    .lines()
+                    .next()
+                    .unwrap_or("Unknown")
+                    .trim()
+                    .to_string()
             } else {
                 "未安装".to_string()
             };
@@ -90,7 +108,10 @@ impl DevEnvTool {
             status.push(json!({ "tool": tool, "installed": installed, "version": version }));
         }
 
-        Ok(ToolOutput::success_with_metadata(result, json!({ "tools": status })))
+        Ok(ToolOutput::success_with_metadata(
+            result,
+            json!({ "tools": status }),
+        ))
     }
 
     /// Setup a development environment (basic recommendations)
@@ -111,12 +132,11 @@ impl DevEnvTool {
                 ("pip", "curl https://bootstrap.pypa.io/get-pip.py | python3"),
                 ("Virtualenv", "pip3 install virtualenv"),
             ],
-            "rust" => vec![
-                ("Rust", "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"),
-            ],
-            "go" => vec![
-                ("Go", "brew install go"),
-            ],
+            "rust" => vec![(
+                "Rust",
+                "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh",
+            )],
+            "go" => vec![("Go", "brew install go")],
             _ => {
                 return Ok(ToolOutput::error(&format!(
                     "未知环境类型: {}\n\n支持的类型: basic, web, data, rust, go",
@@ -173,20 +193,20 @@ impl Tool for DevEnvTool {
     }
 
     fn execute(&self, args: &serde_json::Value) -> Result<ToolOutput> {
-        let action = args.get("action")
+        let action = args
+            .get("action")
             .and_then(|v| v.as_str())
             .unwrap_or("list");
 
         match action {
             "check" => {
-                let tool = args.get("tool")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let tool = args.get("tool").and_then(|v| v.as_str()).unwrap_or("");
                 self.check_tool(tool)
             }
             "list" => self.list_tools(),
             "setup" => {
-                let env_type = args.get("env_type")
+                let env_type = args
+                    .get("env_type")
                     .and_then(|v| v.as_str())
                     .unwrap_or("basic");
                 self.setup_env(env_type)

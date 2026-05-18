@@ -8,20 +8,19 @@ use crate::tools::{shell::ShellExecutor, Tool, ToolOutput};
 
 /// Paths that are too dangerous to delete (absolute or root-relative)
 const DANGEROUS_PATHS: &[&str] = &[
-    "/",
-    "/bin",
-    "/sbin",
-    "/usr",
-    "/System",
-    "/Library",
-    "/private",
+    "/", "/bin", "/sbin", "/usr", "/System", "/Library", "/private",
 ];
 
 /// Check if a path is a dangerous system path that should not be deleted.
 /// Returns Some(reason) if dangerous, None if safe.
 fn check_dangerous_path(path: &str) -> Option<String> {
+    // Normalize path: expand ~ and resolve .. traversal
     let abs = if path.starts_with('/') {
         path.to_string()
+    } else if path.starts_with("~/") {
+        std::env::var("HOME")
+            .map(|h| format!("{}/{}", h, &path[2..]))
+            .unwrap_or_else(|_| path.to_string())
     } else if path.starts_with('~') {
         std::env::var("HOME")
             .map(|h| format!("{}/{}", h, &path[1..]))
@@ -32,8 +31,24 @@ fn check_dangerous_path(path: &str) -> Option<String> {
             .unwrap_or_else(|_| path.to_string())
     };
 
+    // Resolve . and .. to detect path traversal escape attempts
+    let resolved = std::path::Path::new(&abs)
+        .components()
+        .filter(|c| !matches!(c, std::path::Component::CurDir))
+        .fold(std::path::PathBuf::new(), |mut acc, c| {
+            match c {
+                std::path::Component::ParentDir => {
+                    acc.pop();
+                }
+                _ => acc.push(c.as_os_str()),
+            }
+            acc
+        })
+        .display()
+        .to_string();
+
     for dangerous in DANGEROUS_PATHS {
-        if abs == *dangerous || abs.starts_with(&format!("{}/", dangerous)) {
+        if resolved == *dangerous || resolved.starts_with(&format!("{}/", dangerous)) {
             return Some(format!(
                 "拒绝删除系统关键路径 '{}'（属于 {})",
                 path, dangerous
@@ -121,7 +136,12 @@ impl FileOpsTool {
             .collect();
 
         Ok(ToolOutput::success_with_metadata(
-            format!("在 '{}' 中找到 {} 个匹配 '{}' 的文件", dir, results.len(), pattern),
+            format!(
+                "在 '{}' 中找到 {} 个匹配 '{}' 的文件",
+                dir,
+                results.len(),
+                pattern
+            ),
             serde_json::json!({"pattern": pattern, "directory": dir, "results": results}),
         ))
     }
@@ -131,10 +151,7 @@ impl FileOpsTool {
         let output = ShellExecutor::execute("cp", &["-R", src, dst])?;
 
         if output.success() {
-            Ok(ToolOutput::success(format!(
-                "✅ 已复制: {} → {}",
-                src, dst
-            )))
+            Ok(ToolOutput::success(format!("✅ 已复制: {} → {}", src, dst)))
         } else {
             Ok(ToolOutput::error(format!(
                 "复制失败: {} → {}: {}",
@@ -148,10 +165,7 @@ impl FileOpsTool {
         let output = ShellExecutor::execute("mv", &[src, dst])?;
 
         if output.success() {
-            Ok(ToolOutput::success(format!(
-                "✅ 已移动: {} → {}",
-                src, dst
-            )))
+            Ok(ToolOutput::success(format!("✅ 已移动: {} → {}", src, dst)))
         } else {
             Ok(ToolOutput::error(format!(
                 "移动失败: {} → {}: {}",
@@ -169,10 +183,7 @@ impl FileOpsTool {
         let output = ShellExecutor::execute("/bin/rm", &["-rf", path])?;
 
         if output.success() {
-            Ok(ToolOutput::success(format!(
-                "✅ 已永久删除: {}",
-                path
-            )))
+            Ok(ToolOutput::success(format!("✅ 已永久删除: {}", path)))
         } else {
             Ok(ToolOutput::error(format!(
                 "删除失败: {}: {}",
@@ -183,8 +194,21 @@ impl FileOpsTool {
 
     /// Move a file to Trash using AppleScript (with shell-safe path escaping)
     fn trash_file(&self, path: &str) -> Result<ToolOutput> {
-        // Escape path for AppleScript: " → \" and \ → \\
-        let escaped_path = path.replace('\\', "\\\\").replace('"', "\\\"");
+        // Expand ~ to home directory
+        let expanded_path = if path.starts_with("~/") {
+            std::env::var("HOME")
+                .map(|h| format!("{}/{}", h, &path[2..]))
+                .unwrap_or_else(|_| path.to_string())
+        } else {
+            path.to_string()
+        };
+
+        // Escape path for AppleScript: backslash → double backslash, quotes → escaped quotes, null → removed
+        let escaped_path = expanded_path
+            .replace('\\', "\\\\")
+            .replace('"', "\\\"")
+            .replace('\0', "");
+
         let script = format!(
             "tell application \"Finder\"\n  delete (POSIX file \"{}\")\nend tell",
             escaped_path
@@ -192,10 +216,7 @@ impl FileOpsTool {
         let output = AppleScriptExecutor::execute(&script)?;
 
         if output.success() {
-            Ok(ToolOutput::success(format!(
-                "✅ 已移至废纸篓: {}",
-                path
-            )))
+            Ok(ToolOutput::success(format!("✅ 已移至废纸篓: {}", path)))
         } else {
             // Fallback: use mv to ~/.Trash
             let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string());
@@ -204,10 +225,7 @@ impl FileOpsTool {
             let mv_output = ShellExecutor::execute("mv", &[path, &trash_path])?;
 
             if mv_output.success() {
-                Ok(ToolOutput::success(format!(
-                    "✅ 已移至废纸篓: {}",
-                    path
-                )))
+                Ok(ToolOutput::success(format!("✅ 已移至废纸篓: {}", path)))
             } else {
                 Ok(ToolOutput::error(format!(
                     "移至废纸篓失败: {}: {}",
@@ -271,17 +289,11 @@ impl Tool for FileOpsTool {
 
         match action {
             "browse" => {
-                let path = args
-                    .get("path")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or(".");
+                let path = args.get("path").and_then(|v| v.as_str()).unwrap_or(".");
                 self.browse(path)
             }
             "search" => {
-                let pattern = args
-                    .get("pattern")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("*");
+                let pattern = args.get("pattern").and_then(|v| v.as_str()).unwrap_or("*");
                 let dir = args
                     .get("directory")
                     .and_then(|v| v.as_str())
@@ -289,10 +301,7 @@ impl Tool for FileOpsTool {
                 self.search(pattern, dir)
             }
             "copy" => {
-                let src = args
-                    .get("path")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let src = args.get("path").and_then(|v| v.as_str()).unwrap_or("");
                 let dst = args
                     .get("destination")
                     .and_then(|v| v.as_str())
@@ -303,10 +312,7 @@ impl Tool for FileOpsTool {
                 self.copy_file(src, dst)
             }
             "move" => {
-                let src = args
-                    .get("path")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let src = args.get("path").and_then(|v| v.as_str()).unwrap_or("");
                 let dst = args
                     .get("destination")
                     .and_then(|v| v.as_str())
@@ -317,20 +323,14 @@ impl Tool for FileOpsTool {
                 self.move_file(src, dst)
             }
             "delete" => {
-                let path = args
-                    .get("path")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let path = args.get("path").and_then(|v| v.as_str()).unwrap_or("");
                 if path.is_empty() {
                     return Ok(ToolOutput::error("delete 操作需要 path 参数"));
                 }
                 self.delete_file(path)
             }
             "trash" => {
-                let path = args
-                    .get("path")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let path = args.get("path").and_then(|v| v.as_str()).unwrap_or("");
                 if path.is_empty() {
                     return Ok(ToolOutput::error("trash 操作需要 path 参数"));
                 }

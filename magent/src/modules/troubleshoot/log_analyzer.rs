@@ -95,11 +95,7 @@ impl LogAnalyzerTool {
         Ok(ToolOutput::success_with_metadata(
             format!(
                 "获取到 {} 行日志，分类: {} 错误, {} 故障, {} 警告, {} 信息",
-                total_lines,
-                summary.errors,
-                summary.faults,
-                summary.warnings,
-                summary.infos
+                total_lines, summary.errors, summary.faults, summary.warnings, summary.infos
             ),
             serde_json::json!({
                 "total_lines": total_lines,
@@ -216,24 +212,15 @@ impl Tool for LogAnalyzerTool {
             .and_then(|v| v.as_str())
             .unwrap_or("fetch");
 
-        let last = args
-            .get("last")
-            .and_then(|v| v.as_str())
-            .unwrap_or("1h");
+        let last = args.get("last").and_then(|v| v.as_str()).unwrap_or("1h");
 
         match action {
             "fetch" => {
-                let predicate = args
-                    .get("predicate")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let predicate = args.get("predicate").and_then(|v| v.as_str()).unwrap_or("");
                 self.fetch_logs(predicate, last)
             }
             "search" => {
-                let keyword = args
-                    .get("keyword")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let keyword = args.get("keyword").and_then(|v| v.as_str()).unwrap_or("");
                 if keyword.is_empty() {
                     return Ok(ToolOutput::error("search 操作需要提供 keyword 参数"));
                 }

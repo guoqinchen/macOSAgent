@@ -19,7 +19,12 @@ impl BrewTool {
         if output.success() && !output.stdout.trim().is_empty() {
             // Get brew version
             let version_output = crate::tools::ShellExecutor::execute("brew", &["--version"])?;
-            let version = version_output.stdout.lines().next().unwrap_or("Unknown").trim();
+            let version = version_output
+                .stdout
+                .lines()
+                .next()
+                .unwrap_or("Unknown")
+                .trim();
 
             Ok(ToolOutput::success_with_metadata(
                 format!("✅ Homebrew 已安装: {}", version),
@@ -44,10 +49,14 @@ impl BrewTool {
         let output = crate::tools::ShellExecutor::execute("brew", &args)?;
 
         if !output.success() {
-            return Ok(ToolOutput::error(format!("brew list failed: {}", output.stderr)));
+            return Ok(ToolOutput::error(format!(
+                "brew list failed: {}",
+                output.stderr
+            )));
         }
 
-        let packages: Vec<String> = output.stdout
+        let packages: Vec<String> = output
+            .stdout
             .lines()
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
@@ -71,10 +80,14 @@ impl BrewTool {
         )?;
 
         if !output.success() {
-            return Ok(ToolOutput::error(format!("brew search failed: {}", output.stderr)));
+            return Ok(ToolOutput::error(format!(
+                "brew search failed: {}",
+                output.stderr
+            )));
         }
 
-        let results: Vec<String> = output.stdout
+        let results: Vec<String> = output
+            .stdout
             .lines()
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
@@ -85,7 +98,12 @@ impl BrewTool {
         }
 
         Ok(ToolOutput::success_with_metadata(
-            format!("找到 {} 个匹配 '{}' 的包:\n\n{}", results.len(), query, results.join("\n")),
+            format!(
+                "找到 {} 个匹配 '{}' 的包:\n\n{}",
+                results.len(),
+                query,
+                results.join("\n")
+            ),
             json!({ "count": results.len(), "results": results }),
         ))
     }
@@ -102,15 +120,11 @@ impl BrewTool {
         )?;
 
         if output.success() {
-            Ok(ToolOutput::success(format!(
-                "✅ '{}' 安装成功",
-                name
-            )))
+            Ok(ToolOutput::success(format!("✅ '{}' 安装成功", name)))
         } else {
             Ok(ToolOutput::error(format!(
                 "❌ '{}' 安装失败: {}",
-                name,
-                output.stderr
+                name, output.stderr
             )))
         }
     }
@@ -224,29 +238,28 @@ impl Tool for BrewTool {
     }
 
     fn execute(&self, args: &serde_json::Value) -> Result<ToolOutput> {
-        let action = args.get("action")
+        let action = args
+            .get("action")
             .and_then(|v| v.as_str())
             .unwrap_or("check");
 
         match action {
             "check" => self.check_brew(),
             "list" => {
-                let formula_only = args.get("formula_only")
+                let formula_only = args
+                    .get("formula_only")
                     .and_then(|v| v.as_bool())
                     .unwrap_or(false);
                 self.list_installed(formula_only)
             }
             "search" => {
-                let query = args.get("name")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let query = args.get("name").and_then(|v| v.as_str()).unwrap_or("");
                 self.search(query)
             }
             "install" => {
-                let name = args.get("name")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
-                let options: Vec<&str> = args.get("options")
+                let name = args.get("name").and_then(|v| v.as_str()).unwrap_or("");
+                let options: Vec<&str> = args
+                    .get("options")
                     .and_then(|v| v.as_array())
                     .map(|arr| arr.iter().filter_map(|s| s.as_str()).collect())
                     .unwrap_or_default();

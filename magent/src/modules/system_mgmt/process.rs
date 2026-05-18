@@ -16,18 +16,15 @@ impl ProcessTool {
 
     /// List running processes using `ps aux`
     fn list_processes(&self, args: &Value) -> Result<ToolOutput> {
-        let limit = args
-            .get("limit")
-            .and_then(|v| v.as_u64())
-            .unwrap_or(30) as usize;
+        let limit = args.get("limit").and_then(|v| v.as_u64()).unwrap_or(30) as usize;
         let sort_by = args
             .get("sort_by")
             .and_then(|v| v.as_str())
             .unwrap_or("cpu");
 
         let ps_args = match sort_by {
-            "memory" | "mem" => vec!["aux", "-m"],  // sort by memory
-            _ => vec!["aux"],  // default sort by CPU
+            "memory" | "mem" => vec!["aux", "-m"], // sort by memory
+            _ => vec!["aux"],                      // default sort by CPU
         };
 
         let output = ShellExecutor::execute("ps", &ps_args)?;
@@ -91,10 +88,7 @@ impl ProcessTool {
                 // Process still running, try SIGKILL
                 let force_output = ShellExecutor::execute("kill", &["-9", &pid_str])?;
                 if force_output.success() {
-                    Ok(ToolOutput::success(format!(
-                        "✅ 进程 {} 已强制终止",
-                        pid
-                    )))
+                    Ok(ToolOutput::success(format!("✅ 进程 {} 已强制终止", pid)))
                 } else {
                     Ok(ToolOutput::error(format!(
                         "无法终止进程 {}: {}",
@@ -102,10 +96,7 @@ impl ProcessTool {
                     )))
                 }
             } else {
-                Ok(ToolOutput::success(format!(
-                    "✅ 进程 {} 已终止",
-                    pid
-                )))
+                Ok(ToolOutput::success(format!("✅ 进程 {} 已终止", pid)))
             }
         } else {
             Ok(ToolOutput::error(format!(
@@ -118,7 +109,10 @@ impl ProcessTool {
     /// Get resource usage for a specific process
     fn get_usage(&self, pid: u32) -> Result<ToolOutput> {
         let pid_str = pid.to_string();
-        let output = ShellExecutor::execute("ps", &["-p", &pid_str, "-o", "pid,pcpu,pmem,rss,vsz,command"])?;
+        let output = ShellExecutor::execute(
+            "ps",
+            &["-p", &pid_str, "-o", "pid,pcpu,pmem,rss,vsz,command"],
+        )?;
 
         if !output.success() {
             return Ok(ToolOutput::error(format!(
@@ -203,20 +197,14 @@ impl Tool for ProcessTool {
         match action {
             "list" => self.list_processes(args),
             "kill" => {
-                let pid = args
-                    .get("pid")
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0) as u32;
+                let pid = args.get("pid").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
                 if pid == 0 {
                     return Ok(ToolOutput::error("kill 操作需要提供 pid 参数"));
                 }
                 self.kill_process(pid)
             }
             "usage" => {
-                let pid = args
-                    .get("pid")
-                    .and_then(|v| v.as_u64())
-                    .unwrap_or(0) as u32;
+                let pid = args.get("pid").and_then(|v| v.as_u64()).unwrap_or(0) as u32;
                 if pid == 0 {
                     return Ok(ToolOutput::error("usage 操作需要提供 pid 参数"));
                 }

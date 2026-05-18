@@ -66,7 +66,8 @@ const REPAIR_ACTIONS: &[RepairAction] = &[
     RepairAction {
         name: "kill_stuck_apps",
         description: "终止无响应的应用",
-        command: "ps aux | grep -v grep | grep 'Not Resp' | awk '{print $2}' | xargs kill -9 2>/dev/null",
+        command:
+            "ps aux | grep -v grep | grep 'Not Resp' | awk '{print $2}' | xargs kill -9 2>/dev/null",
         is_dangerous: true,
     },
     RepairAction {
@@ -276,10 +277,7 @@ impl Tool for RepairTool {
         match action {
             "list" => self.list_repairs(),
             "suggest" => {
-                let symptom = args
-                    .get("symptom")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let symptom = args.get("symptom").and_then(|v| v.as_str()).unwrap_or("");
                 if symptom.is_empty() {
                     return Ok(ToolOutput::error("suggest 操作需要提供 symptom 参数"));
                 }

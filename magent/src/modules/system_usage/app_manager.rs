@@ -24,13 +24,11 @@ impl AppManagerTool {
 
     /// List installed applications using mdfind and system_profiler
     fn list_apps(&self, args: &Value) -> Result<ToolOutput> {
-        let limit = args
-            .get("limit")
-            .and_then(|v| v.as_u64())
-            .unwrap_or(50) as usize;
+        let limit = args.get("limit").and_then(|v| v.as_u64()).unwrap_or(50) as usize;
 
         // Use mdfind with a single query string (mdfind expects one query argument)
-        let mdfind_query = "kMDItemKind == 'Application' || kMDItemContentType == 'com.apple.application-bundle'";
+        let mdfind_query =
+            "kMDItemKind == 'Application' || kMDItemContentType == 'com.apple.application-bundle'";
         let output = ShellExecutor::execute("mdfind", &[mdfind_query])?;
 
         if !output.success() {
@@ -75,17 +73,11 @@ impl AppManagerTool {
 
     /// Search for an application by name
     fn search_app(&self, query: &str) -> Result<ToolOutput> {
-        let mdfind_query = format!(
-            "kMDItemFSName == '*.app' && kMDItemFSName == '*{}*'",
-            query
-        );
+        let mdfind_query = format!("kMDItemFSName == '*.app' && kMDItemFSName == '*{}*'", query);
         let output = ShellExecutor::execute("mdfind", &[&mdfind_query])?;
 
         if !output.success() {
-            return Ok(ToolOutput::error(format!(
-                "搜索失败: {}",
-                output.stderr
-            )));
+            return Ok(ToolOutput::error(format!("搜索失败: {}", output.stderr)));
         }
 
         let apps: Vec<Value> = output
@@ -141,10 +133,7 @@ impl AppManagerTool {
         let output = ShellExecutor::execute("brew", &["uninstall", name])?;
 
         if output.success() {
-            Ok(ToolOutput::success(format!(
-                "✅ 应用 '{}' 已卸载",
-                name
-            )))
+            Ok(ToolOutput::success(format!("✅ 应用 '{}' 已卸载", name)))
         } else {
             // Try brew uninstall --cask
             let cask_output = ShellExecutor::execute("brew", &["uninstall", "--cask", name])?;
@@ -160,8 +149,7 @@ impl AppManagerTool {
                 if app_path == "/Applications" {
                     return Ok(ToolOutput::error("拒绝删除 /Applications 目录本身"));
                 }
-                let rm_output =
-                    ShellExecutor::execute("/bin/rm", &["-rf", &app_path])?;
+                let rm_output = ShellExecutor::execute("/bin/rm", &["-rf", &app_path])?;
                 if rm_output.success() {
                     Ok(ToolOutput::success(format!(
                         "✅ 应用 '{}' 已从 /Applications 删除",
@@ -224,32 +212,27 @@ impl Tool for AppManagerTool {
         match action {
             "list" => self.list_apps(args),
             "search" => {
-                let query = args
-                    .get("query")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let query = args.get("query").and_then(|v| v.as_str()).unwrap_or("");
                 if query.is_empty() {
                     return Ok(ToolOutput::error("search 操作需要提供 query 参数"));
                 }
                 self.search_app(query)
             }
             "install" => {
-                let name = args
-                    .get("query")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let name = args.get("query").and_then(|v| v.as_str()).unwrap_or("");
                 if name.is_empty() {
-                    return Ok(ToolOutput::error("install 操作需要提供 query 参数（应用名称）"));
+                    return Ok(ToolOutput::error(
+                        "install 操作需要提供 query 参数（应用名称）",
+                    ));
                 }
                 self.install_app(name)
             }
             "uninstall" => {
-                let name = args
-                    .get("query")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let name = args.get("query").and_then(|v| v.as_str()).unwrap_or("");
                 if name.is_empty() {
-                    return Ok(ToolOutput::error("uninstall 操作需要提供 query 参数（应用名称）"));
+                    return Ok(ToolOutput::error(
+                        "uninstall 操作需要提供 query 参数（应用名称）",
+                    ));
                 }
                 self.uninstall_app(name)
             }

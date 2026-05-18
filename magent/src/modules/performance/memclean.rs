@@ -14,13 +14,13 @@ impl MemCleanTool {
 
     /// Get top memory-consuming processes
     fn list_top_memory(&self) -> Result<ToolOutput> {
-        let output = crate::tools::ShellExecutor::execute(
-            "ps",
-            &["aux"],
-        )?;
+        let output = crate::tools::ShellExecutor::execute("ps", &["aux"])?;
 
         if !output.success() {
-            return Ok(ToolOutput::error(format!("ps aux failed: {}", output.stderr)));
+            return Ok(ToolOutput::error(format!(
+                "ps aux failed: {}",
+                output.stderr
+            )));
         }
 
         // Parse ps output: USER PID %CPU %MEM VSZ RSS TT STAT STARTED TIME COMMAND
@@ -45,7 +45,9 @@ impl MemCleanTool {
         processes.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
 
         // Take top 15
-        let top: Vec<String> = processes.iter().take(15)
+        let top: Vec<String> = processes
+            .iter()
+            .take(15)
             .map(|(cmd, mem)| format!("{:.1}% - {}", mem, cmd))
             .collect();
 
@@ -63,7 +65,7 @@ impl MemCleanTool {
             "user" => {
                 // Purge user-level memory caches
                 let output = crate::tools::ShellExecutor::execute_shell(
-                    "purge 2>&1 || echo '需要管理员权限'"
+                    "purge 2>&1 || echo '需要管理员权限'",
                 )?;
                 if output.success() {
                     Ok(ToolOutput::success("用户级内存缓存已清理"))
@@ -119,16 +121,15 @@ impl Tool for MemCleanTool {
     }
 
     fn execute(&self, args: &serde_json::Value) -> Result<ToolOutput> {
-        let action = args.get("action")
+        let action = args
+            .get("action")
             .and_then(|v| v.as_str())
             .unwrap_or("list");
 
         match action {
             "list" => self.list_top_memory(),
             "clean" => {
-                let level = args.get("level")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("user");
+                let level = args.get("level").and_then(|v| v.as_str()).unwrap_or("user");
                 self.free_caches(level)
             }
             _ => Ok(ToolOutput::error("无效操作，请使用 'list' 或 'clean'")),

@@ -36,7 +36,8 @@ impl CliToolsTool {
         result.push_str("分类整理:\n\n");
 
         // Group by category
-        let mut categories: std::collections::HashMap<String, Vec<String>> = std::collections::HashMap::new();
+        let mut categories: std::collections::HashMap<String, Vec<String>> =
+            std::collections::HashMap::new();
         for tool in tools.as_array().unwrap() {
             let name = tool["name"].as_str().unwrap();
             let desc = tool["description"].as_str().unwrap();
@@ -46,7 +47,10 @@ impl CliToolsTool {
             categories
                 .entry(category.to_string())
                 .or_default()
-                .push(format!("  • {} - {}\n    安装: brew install {}", name, desc, brew));
+                .push(format!(
+                    "  • {} - {}\n    安装: brew install {}",
+                    name, desc, brew
+                ));
         }
 
         let mut categories_vec: Vec<_> = categories.iter().collect();
@@ -96,15 +100,11 @@ impl CliToolsTool {
         )?;
 
         if output.success() {
-            Ok(ToolOutput::success(format!(
-                "✅ {} 安装成功",
-                name
-            )))
+            Ok(ToolOutput::success(format!("✅ {} 安装成功", name)))
         } else {
             Ok(ToolOutput::error(format!(
                 "❌ {} 安装失败: {}",
-                name,
-                output.stderr
+                name, output.stderr
             )))
         }
     }
@@ -112,8 +112,16 @@ impl CliToolsTool {
     /// Install multiple recommended CLI tools
     fn install_recommended(&self) -> Result<ToolOutput> {
         let recommended = vec![
-            "jq", "fd", "ripgrep", "fzf", "bat", "exa", "tree",
-            "tldr", "shellcheck", "gh",
+            "jq",
+            "fd",
+            "ripgrep",
+            "fzf",
+            "bat",
+            "exa",
+            "tree",
+            "tldr",
+            "shellcheck",
+            "gh",
         ];
 
         let mut result = String::from("📦 安装推荐 CLI 工具...\n\n");
@@ -177,26 +185,25 @@ impl Tool for CliToolsTool {
     }
 
     fn execute(&self, args: &serde_json::Value) -> Result<ToolOutput> {
-        let action = args.get("action")
+        let action = args
+            .get("action")
             .and_then(|v| v.as_str())
             .unwrap_or("list");
 
         match action {
             "list" => self.list_tools(),
             "check" => {
-                let name = args.get("name")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let name = args.get("name").and_then(|v| v.as_str()).unwrap_or("");
                 self.check_tool(name)
             }
             "install" => {
-                let name = args.get("name")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let name = args.get("name").and_then(|v| v.as_str()).unwrap_or("");
                 self.install_tool(name)
             }
             "install_recommended" => self.install_recommended(),
-            _ => Ok(ToolOutput::error("无效操作，请使用 list, check, install, install_recommended")),
+            _ => Ok(ToolOutput::error(
+                "无效操作，请使用 list, check, install, install_recommended",
+            )),
         }
     }
 }

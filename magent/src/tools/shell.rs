@@ -46,12 +46,8 @@ impl ShellExecutor {
     ///
     /// Strategy: spawn child, wait in a thread, sleep in main thread for timeout,
     /// if timeout fires: kill child by PID, return timed-out result.
-    pub fn execute_with_timeout(
-        cmd: &str,
-        args: &[&str],
-        timeout: Duration,
-    ) -> Result<CmdOutput> {
-        let mut child = Command::new(cmd)
+    pub fn execute_with_timeout(cmd: &str, args: &[&str], timeout: Duration) -> Result<CmdOutput> {
+        let child = Command::new(cmd)
             .args(args)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -92,16 +88,10 @@ impl ShellExecutor {
             }
             Err(mpsc::RecvTimeoutError::Timeout) => {
                 // Timeout — kill the process by PID
-                let _ = Command::new("kill")
-                    .arg("-9")
-                    .arg(pid.to_string())
-                    .output();
+                let _ = Command::new("kill").arg("-9").arg(pid.to_string()).output();
                 Ok(CmdOutput {
                     stdout: String::new(),
-                    stderr: format!(
-                        "Command timed out after {:?} (PID {} killed)",
-                        timeout, pid
-                    ),
+                    stderr: format!("Command timed out after {:?} (PID {} killed)", timeout, pid),
                     exit_code: -1,
                     timed_out: true,
                 })

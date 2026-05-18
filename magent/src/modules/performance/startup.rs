@@ -17,11 +17,18 @@ impl StartupTool {
         // Get login items from System Settings (macOS 13+)
         let output = crate::tools::ShellExecutor::execute(
             "osascript",
-            &["-e", "tell application \"System Events\" to get the name of every login item"],
+            &[
+                "-e",
+                "tell application \"System Events\" to get the name of every login item",
+            ],
         )?;
 
-        let items = if output.success() && !output.stdout.trim().is_empty() && output.stdout.trim() != "error" {
-            output.stdout
+        let items = if output.success()
+            && !output.stdout.trim().is_empty()
+            && output.stdout.trim() != "error"
+        {
+            output
+                .stdout
                 .split(", ")
                 .map(|s| s.trim().to_string())
                 .filter(|s| !s.is_empty())
@@ -38,14 +45,15 @@ impl StartupTool {
         }
 
         let result = format!(
-                "登录项 ({} 个):\n\n{}\n\n使用 `magent startup enable/disable <name>` 管理登录项",
-                items.len(),
-                items.iter()
-                    .enumerate()
-                    .map(|(i, item)| format!("{}. {}", i + 1, item))
-                    .collect::<Vec<_>>()
-                    .join("\n")
-            );
+            "登录项 ({} 个):\n\n{}\n\n使用 `magent startup enable/disable <name>` 管理登录项",
+            items.len(),
+            items
+                .iter()
+                .enumerate()
+                .map(|(i, item)| format!("{}. {}", i + 1, item))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
 
         Ok(ToolOutput::success_with_metadata(
             result,
@@ -58,10 +66,7 @@ impl StartupTool {
         let home = std::env::var("HOME").unwrap_or_default();
         let launch_agents_path = format!("{}/Library/LaunchAgents", home);
 
-        let output = crate::tools::ShellExecutor::execute(
-            "ls",
-            &["-la", &launch_agents_path],
-        )?;
+        let output = crate::tools::ShellExecutor::execute("ls", &["-la", &launch_agents_path])?;
 
         if !output.success() {
             return Ok(ToolOutput::error(format!(
@@ -101,19 +106,15 @@ impl StartupTool {
         }
 
         let result = format!(
-                "用户 LaunchAgents ({} 个):\n\n{}\n\n⚠️ 修改 LaunchAgents 需要管理员权限",
-                items.len(),
-                items.iter()
-                    .enumerate()
-                    .map(|(i, item)| format!(
-                        "{}. {} ({})",
-                        i + 1,
-                        item["name"],
-                        item["type"]
-                    ))
-                    .collect::<Vec<_>>()
-                    .join("\n")
-            );
+            "用户 LaunchAgents ({} 个):\n\n{}\n\n⚠️ 修改 LaunchAgents 需要管理员权限",
+            items.len(),
+            items
+                .iter()
+                .enumerate()
+                .map(|(i, item)| format!("{}. {} ({})", i + 1, item["name"], item["type"]))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
 
         Ok(ToolOutput::success_with_metadata(
             result,
@@ -129,10 +130,7 @@ impl StartupTool {
             name, action
         );
 
-        let output = crate::tools::ShellExecutor::execute(
-            "osascript",
-            &["-e", &script],
-        )?;
+        let output = crate::tools::ShellExecutor::execute("osascript", &["-e", &script])?;
 
         if output.success() {
             Ok(ToolOutput::success(format!(
@@ -182,7 +180,8 @@ impl Tool for StartupTool {
     }
 
     fn execute(&self, args: &serde_json::Value) -> Result<ToolOutput> {
-        let action = args.get("action")
+        let action = args
+            .get("action")
             .and_then(|v| v.as_str())
             .unwrap_or("list");
 
@@ -190,24 +189,22 @@ impl Tool for StartupTool {
             "list" => self.list_login_items(),
             "list_agents" => self.list_launch_agents(),
             "enable" => {
-                let name = args.get("name")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let name = args.get("name").and_then(|v| v.as_str()).unwrap_or("");
                 if name.is_empty() {
                     return Ok(ToolOutput::error("请提供登录项名称"));
                 }
                 self.set_login_item(name, true)
             }
             "disable" => {
-                let name = args.get("name")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("");
+                let name = args.get("name").and_then(|v| v.as_str()).unwrap_or("");
                 if name.is_empty() {
                     return Ok(ToolOutput::error("请提供登录项名称"));
                 }
                 self.set_login_item(name, false)
             }
-            _ => Ok(ToolOutput::error("无效操作，请使用 list, list_agents, enable, disable")),
+            _ => Ok(ToolOutput::error(
+                "无效操作，请使用 list, list_agents, enable, disable",
+            )),
         }
     }
 }
